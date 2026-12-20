@@ -1,45 +1,27 @@
-import gsap from "gsap";
-import { useState } from "react";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import Imagen from "../common/Imagen";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const botonRef = useRef(null)
 
-  useGSAP(() => {
-    // Animación de entrada del header
-    gsap.from("#header-bar", {
-      y: -100,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power3.out"
-    })
-  }, [])
-
-  useGSAP(() => {
-    const mobileMenu = document.getElementById("mobile-menu")
-
-    if (isMenuOpen) {
-      gsap.to(mobileMenu, {
-        height: "auto",
-        opacity: 1,
-        duration: 0.4,
-        ease: "power2.out"
-      })
-    } else {
-      gsap.to(mobileMenu, {
-        height: 0,
-        opacity: 0,
-        duration: 0.3,
-        ease: "power2.in"
-      })
+  useEffect(() => {
+    if (!isMenuOpen) return
+    const alTeclear = (e) => {
+      if (e.key !== "Escape") return
+      setIsMenuOpen(false)
+      botonRef.current.focus()
     }
+    document.addEventListener("keydown", alTeclear)
+    return () => document.removeEventListener("keydown", alTeclear)
   }, [isMenuOpen])
 
   const navItems = [
     { href: "#home-section", content: "Inicio", type: "anchor" },
+    { href: "#soluciones-section", content: "Soluciones", type: "anchor" },
+    { href: "#clientes-section", content: "Clientes", type: "anchor" },
     { href: "#about-section", content: "Nosotros", type: "anchor" },
-    { href: "#services-section", content: "Servicios", type: "anchor" },
     { href: "#portfolio-section", content: "Ingecotol FC", type: "anchor" },
     { to: "/tienda", content: "Tienda", type: "link" },
     { href: "#contact-section", content: "Contacto", type: "anchor" },
@@ -50,15 +32,16 @@ export default function Header() {
       <div className="flex items-center justify-between h-16 md:h-20 pr-4 md:pr-6">
         {/* Logo - pegado a la izquierda */}
         <a href="#home-section" className="flex items-center h-full">
-          <img
-            src="/images/Logo ingecotol.png"
-            alt="Logo Ingecotol"
+          <Imagen
+            nombre="logo-ingecotol"
+            sizes="(min-width: 768px) 228px, 160px"
+            alt="Ingecotol, ir al inicio"
             className="h-15 md:h-18 w-auto object-contain ml-2"
           />
         </a>
 
         {/* Navegación Desktop */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav aria-label="Principal" className="hidden lg:flex items-center gap-1">
           {navItems.map((item, index) => (
             <div key={index} className="relative">
               {item.type === "anchor" ? (
@@ -90,17 +73,21 @@ export default function Header() {
 
         {/* Botón Menú Mobile */}
         <button
+          ref={botonRef}
           id="menu-button"
+          type="button"
           className="lg:hidden p-2 text-white hover:bg-white/10 rounded-md transition-colors"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Toggle menu"
+          aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
         >
           {isMenuOpen ? (
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
             </svg>
           ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
             </svg>
           )}
@@ -110,10 +97,12 @@ export default function Header() {
       {/* Menú Mobile */}
       <nav
         id="mobile-menu"
-        className="lg:hidden overflow-hidden bg-[#0A2342] border-t border-white/10"
-        style={{ height: 0, opacity: 0 }}
+        aria-label="Menú"
+        data-abierto={isMenuOpen}
+        inert={!isMenuOpen}
+        className="lg:hidden overflow-hidden bg-[#0A2342]"
       >
-        <ul className="px-4 py-4 space-y-1">
+        <ul className="px-4 space-y-1 border-t border-white/10 before:block before:h-4 after:block after:h-4">
           {navItems.map((item, index) => (
             <li key={index}>
               {item.type === "anchor" ? (

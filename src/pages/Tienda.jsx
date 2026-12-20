@@ -1,13 +1,15 @@
 import { useState, useRef, useLayoutEffect, useEffect } from "react";
 import { Link } from "react-router";
 import gsap from "gsap";
-import BallCursor from "../components/common/BallCursor";
+import Anio from "../components/common/Anio";
+import Imagen from "../components/common/Imagen";
 import SEO from "../components/common/SEO";
 import { useCart } from "../context/CartContext";
 import Cart from "../components/cart/Cart";
 import CartIcon from "../components/cart/CartIcon";
 import CartNotification from "../components/cart/CartNotification";
 import { products } from "../data/products";
+import useVentana from "../hooks/useVentana";
 
 // Componente Modal con Carrusel
 function ProductModal({ product, onClose, onAddToCart }) {
@@ -36,16 +38,19 @@ function ProductModal({ product, onClose, onAddToCart }) {
   const totalItems = product.images ? product.images.length + (product.video ? 1 : 0) : 1;
   const isVideo = product.video && currentIndex === product.images?.length;
 
-  // Cerrar con Escape
+  const ventanaRef = useRef(null);
+  useVentana(ventanaRef, true, onClose);
+
+  // Flechas del teclado para pasar las imágenes (dentro del video, adelantan el video)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") goToPrev();
-      if (e.key === "ArrowRight") goToNext();
+      if (e.target.tagName === "VIDEO") return;
+      const paso = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (paso) setCurrentIndex((prev) => (prev + paso + totalItems) % totalItems);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentIndex]);
+  }, [totalItems]);
 
   // Animación de entrada
   useLayoutEffect(() => {
@@ -67,19 +72,26 @@ function ProductModal({ product, onClose, onAddToCart }) {
     if (e.target === e.currentTarget) onClose();
   };
 
+  const precio = product.hasColorAndPackaging
+    ? (selectedPackaging?.price || product.price)
+    : (selectedVariant ? selectedVariant.price : product.price);
+
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      ref={ventanaRef}
+      tabIndex={-1}
+      className="outline-none fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-product-title"
     >
-      <div ref={modalRef} className="relative w-full max-w-4xl bg-white rounded-lg overflow-hidden shadow-2xl">
+      <div ref={modalRef} className="relative w-full max-w-4xl max-h-full flex flex-col bg-white rounded-lg overflow-hidden shadow-2xl">
         {/* Botón cerrar */}
         <button
           onClick={onClose}
-          aria-label="Cerrar modal"
+          type="button"
+          aria-label="Cerrar"
           className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/70 text-white rounded-full transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -87,19 +99,24 @@ function ProductModal({ product, onClose, onAddToCart }) {
           </svg>
         </button>
 
+        {/* Si no cabe en la pantalla, se baja dentro de la ventana */}
+        <div className="overflow-y-auto overscroll-contain">
         {/* Carrusel */}
-        <div className="relative aspect-video bg-[#0A2342] flex items-center justify-center" role="region" aria-label="Galería de imágenes del producto">
+        <div className="foco-claro relative aspect-video max-h-[42dvh] w-full bg-[#0A2342] flex items-center justify-center" role="region" aria-label="Galería de imágenes del producto">
           {isVideo ? (
             <video
               src={product.video}
               controls
               autoPlay
+              playsInline
               className="w-full h-full object-contain"
               aria-label={`Video de ${product.name}`}
             />
           ) : (
-            <img
-              src={product.images?.[currentIndex] || product.image}
+            <Imagen
+              key={currentIndex}
+              nombre={product.images?.[currentIndex] || product.image}
+              sizes="(min-width: 928px) 896px, 94vw"
               alt={`${product.name} - Imagen ${currentIndex + 1} de ${totalItems}`}
               className="w-full h-full object-contain"
             />
@@ -132,7 +149,7 @@ function ProductModal({ product, onClose, onAddToCart }) {
           {/* Indicador de video */}
           {isVideo && (
             <div className="absolute top-4 left-4 bg-[#DC3545] text-white px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <polygon points="5 3 19 12 5 21 5 3"/>
               </svg>
               Video
@@ -147,21 +164,27 @@ function ProductModal({ product, onClose, onAddToCart }) {
               <button
                 key={index}
                 onClick={() => setCurrentIndex(index)}
+                type="button"
+                aria-label={`Ver imagen ${index + 1}`}
+                aria-current={currentIndex === index}
                 className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
                   currentIndex === index ? 'border-[#DC3545] scale-105' : 'border-transparent opacity-70 hover:opacity-100'
                 }`}
               >
-                <img src={img} alt={`Miniatura ${index + 1}`} className="w-full h-full object-cover" />
+                <Imagen nombre={img} sizes="64px" alt="" className="w-full h-full object-cover" />
               </button>
             ))}
             {product.video && (
               <button
                 onClick={() => setCurrentIndex(product.images?.length || 0)}
+                type="button"
+                aria-label="Ver video"
+                aria-current={isVideo}
                 className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all bg-[#0A2342] flex items-center justify-center ${
                   isVideo ? 'border-[#DC3545] scale-105' : 'border-transparent opacity-70 hover:opacity-100'
                 }`}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white" aria-hidden="true">
                   <polygon points="5 3 19 12 5 21 5 3"/>
                 </svg>
               </button>
@@ -173,24 +196,16 @@ function ProductModal({ product, onClose, onAddToCart }) {
         <div className="p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <span className="text-sm text-[#4A90E2] font-semibold">{product.category}</span>
+              <span className="text-sm text-[#2f5597] font-semibold">{product.category}</span>
               <h2 id="modal-product-title" className="text-2xl font-bold text-[#0A2342] mt-1">{product.name}</h2>
             </div>
-            <span className="text-2xl font-bold text-[#DC3545]" aria-label={`Precio: ${
-              product.hasColorAndPackaging
-                ? (selectedPackaging?.price || product.price)
-                : (selectedVariant ? selectedVariant.price : product.price)
-            }`}>
-              {product.hasColorAndPackaging
-                ? (selectedPackaging?.price || product.price)
-                : (selectedVariant ? selectedVariant.price : product.price)}
-            </span>
+            <span className="text-2xl font-bold text-[#DC3545]">{precio}</span>
           </div>
 
           {/* Selector de variantes simples (longitud, etc.) */}
           {product.hasVariants && product.variants && (
             <div className="mt-4">
-              <label className="block text-sm font-semibold text-[#0A2342] mb-2">
+              <p id="grupo-variante" className="block text-sm font-semibold text-[#0A2342] mb-2">
                 {product.variantLabel === "color"
                   ? "Selecciona el color:"
                   : product.variantLabel === "opcion"
@@ -198,11 +213,13 @@ function ProductModal({ product, onClose, onAddToCart }) {
                     : product.variantLabel === "referencia"
                       ? "Selecciona la referencia:"
                       : "Selecciona la longitud:"}
-              </label>
-              <div className="flex flex-wrap gap-2">
+              </p>
+              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="grupo-variante">
                 {product.variants.map((variant, index) => (
                   <button
                     key={index}
+                    type="button"
+                    aria-pressed={selectedVariant?.label === variant.label}
                     onClick={() => {
                       setSelectedVariant(variant);
                       // Si la variante tiene imagen, mostrarla en el carrusel
@@ -220,7 +237,7 @@ function ProductModal({ product, onClose, onAddToCart }) {
                     {variant.label}
                     {/* Solo mostrar precio si es diferente entre variantes */}
                     {product.variants.some(v => v.price !== product.variants[0].price) && (
-                      <span className="block text-xs mt-0.5 opacity-80">{variant.price}</span>
+                      <span className="block text-xs mt-0.5">{variant.price}</span>
                     )}
                   </button>
                 ))}
@@ -233,13 +250,15 @@ function ProductModal({ product, onClose, onAddToCart }) {
             <div className="mt-4 space-y-4">
               {/* Selector de color */}
               <div>
-                <label className="block text-sm font-semibold text-[#0A2342] mb-2">
+                <p id="grupo-color" className="block text-sm font-semibold text-[#0A2342] mb-2">
                   Selecciona el color:
-                </label>
-                <div className="flex flex-wrap gap-2">
+                </p>
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="grupo-color">
                   {product.colors.map((color, index) => (
                     <button
                       key={index}
+                      type="button"
+                      aria-pressed={selectedColor?.label === color.label}
                       onClick={() => {
                         setSelectedColor(color);
                         // Mostrar imagen del color en el carrusel
@@ -269,10 +288,10 @@ function ProductModal({ product, onClose, onAddToCart }) {
 
               {/* Selector de empaque */}
               <div>
-                <label className="block text-sm font-semibold text-[#0A2342] mb-2">
+                <p id="grupo-empaque" className="block text-sm font-semibold text-[#0A2342] mb-2">
                   Selecciona el empaque:
-                </label>
-                <div className="flex flex-wrap gap-2">
+                </p>
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="grupo-empaque">
                   {product.packagingOptions.map((packaging, index) => {
                     const availableOptions = selectedColor ? (product.availability[selectedColor.label] || []) : [];
                     const isAvailable = availableOptions.includes(packaging.label);
@@ -280,6 +299,8 @@ function ProductModal({ product, onClose, onAddToCart }) {
                     return (
                       <button
                         key={index}
+                        type="button"
+                        aria-pressed={selectedPackaging?.label === packaging.label}
                         onClick={() => isAvailable && setSelectedPackaging(packaging)}
                         disabled={!isAvailable}
                         className={`px-4 py-2 rounded-lg border-2 font-medium transition-all ${
@@ -291,7 +312,7 @@ function ProductModal({ product, onClose, onAddToCart }) {
                         }`}
                       >
                         {packaging.label}
-                        <span className="block text-xs mt-0.5 opacity-80">
+                        <span className="block text-xs mt-0.5">
                           {isAvailable ? packaging.price : 'No disponible'}
                         </span>
                       </button>
@@ -318,11 +339,6 @@ function ProductModal({ product, onClose, onAddToCart }) {
               onClose();
             }}
             disabled={product.hasColorAndPackaging && (!selectedColor || !selectedPackaging)}
-            aria-label={`Agregar ${product.name} al carrito por ${
-              product.hasColorAndPackaging
-                ? (selectedPackaging?.price || product.price)
-                : (selectedVariant ? selectedVariant.price : product.price)
-            }`}
             className={`mt-6 w-full px-6 py-3 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 ${
               product.hasColorAndPackaging && (!selectedColor || !selectedPackaging)
                 ? 'bg-gray-400 cursor-not-allowed'
@@ -336,42 +352,29 @@ function ProductModal({ product, onClose, onAddToCart }) {
             Agregar al carrito
           </button>
         </div>
-
-        {/* Indicadores de posición */}
-        <div className="absolute bottom-[180px] left-1/2 -translate-x-1/2 flex gap-2" role="tablist" aria-label="Navegación de imágenes">
-          {Array.from({ length: totalItems }).map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              role="tab"
-              aria-selected={currentIndex === index}
-              aria-label={`Ir a imagen ${index + 1}`}
-              className={`w-2 h-2 rounded-full transition-all ${
-                currentIndex === index ? 'bg-white w-6' : 'bg-white/50'
-              }`}
-            />
-          ))}
         </div>
       </div>
     </div>
   );
 }
 
-function ProductCard({ product, onAddToCart, onOpenModal }) {
+function ProductCard({ product, turno, onAddToCart, onOpenModal }) {
   return (
-    <article className="masonry-item group cursor-pointer" onClick={() => onOpenModal(product)} role="listitem" aria-label={`${product.name} - ${product.price}`}>
-      <img
-        src={product.image}
-        alt={`${product.name} - ${product.category}`}
+    <li className="masonry-item foco-claro group cursor-pointer" style={{ "--turno": turno }} onClick={() => onOpenModal(product)}>
+      <Imagen
+        nombre={product.image}
+        sizes="(min-width: 1025px) 31vw, (min-width: 641px) 47vw, 94vw"
+        alt=""
         className="masonry-image"
-        loading="lazy"
+        loading={turno === 0 ? "eager" : "lazy"}
+        fetchPriority={turno === 0 ? "high" : "auto"}
       />
-      <span className="masonry-badge" aria-label={`Categoría: ${product.category}`}>{product.category}</span>
+      <span className="masonry-badge" aria-hidden="true">{product.category}</span>
 
       <div className="masonry-overlay">
         <span className="masonry-category">{product.category}</span>
         <h3 className="masonry-title">{product.name}</h3>
-        <span className="masonry-price" aria-label={`Precio: ${(product.hasVariants || product.hasColorAndPackaging) ? 'Desde ' : ''}${product.price}`}>
+        <span className="masonry-price">
           {(product.hasVariants || product.hasColorAndPackaging) ? `Desde ${product.price}` : product.price}
         </span>
         <div className="flex gap-2 mt-3">
@@ -380,7 +383,7 @@ function ProductCard({ product, onAddToCart, onOpenModal }) {
               e.stopPropagation();
               onOpenModal(product);
             }}
-            aria-label={`Ver detalles de ${product.name}`}
+            aria-label={`Ver ${product.name}`}
             className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white text-sm font-semibold rounded transition-colors flex items-center gap-2 backdrop-blur-sm"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -410,34 +413,14 @@ function ProductCard({ product, onAddToCart, onOpenModal }) {
           </button>
         </div>
       </div>
-    </article>
+    </li>
   );
 }
 
 export default function Tienda() {
   const [selectedCategory, setSelectedCategory] = useState("Todos");
-  const [showCursor, setShowCursor] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const gridRef = useRef(null);
-  const hasAnimated = useRef(false);
   const { addToCart } = useCart();
-
-  // Mostrar cursor después de montar
-  useEffect(() => {
-    setShowCursor(true);
-  }, []);
-
-  // Bloquear scroll cuando el modal está abierto
-  useEffect(() => {
-    if (selectedProduct) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [selectedProduct]);
 
   const categories = ["Todos", "Wearables", "Audio", "Cables", "Accesorios", "Impresión"];
 
@@ -445,84 +428,47 @@ export default function Tienda() {
     ? products
     : products.filter(p => p.category === selectedCategory);
 
-  // Animación inicial solo una vez
-  useLayoutEffect(() => {
-    if (hasAnimated.current) return;
-    hasAnimated.current = true;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".category-filter",
-        { opacity: 0, y: -20 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.5, ease: "power2.out", delay: 0.3 }
-      );
-    });
-
-    return () => ctx.revert();
-  }, []);
-
-  // Animación de productos cuando cambia el filtro
-  useLayoutEffect(() => {
-    if (!gridRef.current) return;
-
-    const items = gridRef.current.querySelectorAll(".masonry-item");
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(items,
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          stagger: 0.05,
-          duration: 0.5,
-          ease: "power2.out",
-          clearProps: "all"
-        }
-      );
-    });
-
-    return () => ctx.revert();
-  }, [filteredProducts]);
-
   return (
     <>
       <SEO
-        title="Tienda - Productos Tecnológicos"
-        description="Tienda de productos tecnológicos de Ingecotol Ltda. Smartwatches, audífonos, wearables y más. Calidad garantizada con envíos a toda Colombia."
-        keywords="tienda tecnología, smartwatch, audífonos, wearables, Ingecotol, Colombia"
-        canonical="https://ingecotol.com/tienda"
+        title="Tienda - Productos Tecnológicos | Ingecotol Ltda"
+        description="Tienda de productos tecnológicos de Ingecotol Ltda: relojes inteligentes, audífonos, cables HDMI, accesorios y tóner. Envíos a toda Colombia."
+        ruta="/tienda"
       />
       <div className="min-h-screen bg-white">
         {/* Header fijo con branding */}
-        <header className="sticky top-0 z-50 bg-[#0A2342] text-white shadow-lg" role="banner">
+        <header className="foco-claro sticky top-0 z-50 bg-[#0A2342] text-white shadow-lg">
           <div className="container mx-auto px-5 flex items-center justify-between">
-            <Link to="/app" className="flex items-center gap-2 hover:opacity-80 transition-opacity" aria-label="Volver a la página principal">
+            <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m12 19-7-7 7-7"/>
                 <path d="M19 12H5"/>
               </svg>
-              <span className="font-family-oswald text-xl">Volver</span>
+              <span className="font-family-oswald text-xl">Volver<span className="sr-only"> al inicio</span></span>
             </Link>
-            <img
-              src="/images/Logo ingecotol.png"
-              alt="Ingecotol Ltda - Tienda de tecnología"
+            <Imagen
+              nombre="logo-ingecotol"
+              sizes="(min-width: 768px) 444px, 150px"
+              alt="Ingecotol Ltda"
               className="h-14 md:h-35 w-auto object-contain"
             />
             <CartIcon />
           </div>
         </header>
 
-        <main role="main">
+        <main>
           <h1 className="sr-only">Tienda de Productos Tecnológicos - Ingecotol Ltda</h1>
 
           {/* Filtros de categoría */}
-          <nav className="bg-[#E8EEF2] py-6 sticky top-[56px] z-40 shadow-sm" aria-label="Filtros de categoría">
+          <nav className="bg-[#E8EEF2] py-6 sticky top-[56px] md:static z-40 shadow-sm" aria-label="Filtros de categoría">
             <div className="container mx-auto px-5">
               <div className="flex flex-wrap gap-3 justify-center" role="group" aria-label="Categorías de productos">
-                {categories.map((category) => (
+                {categories.map((category, index) => (
                   <button
                     key={category}
                     onClick={() => setSelectedCategory(category)}
                     aria-pressed={selectedCategory === category}
+                    style={{ "--turno": index }}
                     className={`category-filter px-6 py-2 font-semibold transition-all duration-300 border-2 ${
                       selectedCategory === category
                         ? 'bg-[#DC3545] text-white border-[#DC3545]'
@@ -542,16 +488,17 @@ export default function Tienda() {
               {selectedCategory === "Todos" ? "Todos los productos" : `Productos de ${selectedCategory}`}
             </h2>
             <div className="container mx-auto">
-              <div id="products-grid" ref={gridRef} className="masonry-grid" role="list" aria-label="Lista de productos">
-                {filteredProducts.map((product) => (
+              <ul key={selectedCategory} id="products-grid" className="masonry-grid" aria-labelledby="products-heading">
+                {filteredProducts.map((product, index) => (
                   <ProductCard
                     key={product.id}
                     product={product}
+                    turno={index}
                     onAddToCart={addToCart}
                     onOpenModal={setSelectedProduct}
                   />
                 ))}
-              </div>
+              </ul>
 
               {filteredProducts.length === 0 && (
                 <div className="text-center py-20" role="status">
@@ -565,12 +512,12 @@ export default function Tienda() {
         </main>
 
         {/* Footer */}
-        <footer className="bg-[#0A2342] text-white py-8 mt-12" role="contentinfo">
+        <footer className="bg-[#0A2342] text-white py-8 mt-12">
           <div className="container mx-auto px-5 text-center">
             <p className="text-sm">
-              &copy; 2025 Ingecotol ltda. Todos los derechos reservados.
+              &copy; <Anio /> Ingecotol ltda. Todos los derechos reservados.
             </p>
-            <p className="text-xs text-[#4A90E2] mt-2">
+            <p className="text-xs text-[#8FAEDD] mt-2">
               Experiencia, calidad y variedad a su servicio
             </p>
           </div>
@@ -589,8 +536,6 @@ export default function Tienda() {
       {/* Carrito */}
       <Cart />
       <CartNotification />
-
-      {showCursor && <BallCursor positionInitialCursor={{ left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 }} />}
     </>
   );
 }

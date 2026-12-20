@@ -6,7 +6,7 @@ export default function AnchorMenu({ href, content }) {
   const currentHash = useLocationHash()
 
   return (
-    <a className="cursor-crosshair" href={href}>
+    <a className="cursor-pointer" href={href}>
       <SlideButton content={content}
         style={{
           fontWeight: currentHash === href.substring(1) ? 'bold' : 'normal',

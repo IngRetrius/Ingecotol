@@ -1,20 +1,22 @@
 import Header from "./Header";
-import BallCursor from "../common/BallCursor";
 import SEO from "../common/SEO";
 import { useRef } from "react";
 import Home from "../../sections/Home";
 import ProductShowcase from "../../sections/ProductShowcase";
 import About from "../../sections/About";
-import Services from "../../sections/Services";
+import Soluciones from "../../sections/Soluciones";
+import Clientes from "../../sections/Clientes";
 import Contact from "../../sections/Contact";
 import { ReactLenis } from 'lenis/react'
 import { useEffect } from "react";
 import gsap from "gsap";
 import Portfolio from "../../sections/Portfolio";
+import { useMedidasAlBajar } from "../../hooks/useAlBajar";
 
 export default function Layout() {
-  const ballCursorRef = useRef(null)
   const lenisRef = useRef()
+  const mainRef = useRef()
+  useMedidasAlBajar(mainRef)
 
   useEffect(() => {
     function update(time) {
@@ -22,17 +24,23 @@ export default function Layout() {
     }
 
     gsap.ticker.add(update)
+    gsap.ticker.lagSmoothing(0)
 
-    return () => gsap.ticker.remove(update)
+    // Con la página ya quieta se adelanta la Tienda, para que abra al instante.
+    const adelantar = setTimeout(() => import("../../pages/Tienda"), 6000)
+
+    return () => {
+      gsap.ticker.remove(update)
+      clearTimeout(adelantar)
+    }
   }, [])
 
   return (
     <>
       <SEO
-        title="Ingecotol Ltda | Telecomunicaciones en Colombia"
-        description="Ingecotol Ltda - Empresa líder en telecomunicaciones en Colombia. Más de 15 años de experiencia ofreciendo soluciones integrales en desarrollo web, CCTV, redes y mantenimiento de equipos."
-        keywords="telecomunicaciones, CCTV, redes, cableado estructurado, desarrollo web, mantenimiento equipos, Colombia, Ingecotol"
-        canonical="https://ingecotol.com/app"
+        title="Ingecotol Ltda Ingeniería y Telecomunicaciones"
+        description="Computadores, redes, cámaras, sonido y software para empresas, colegios y entidades públicas del Tolima. Visita sin costo en Ibagué."
+        ruta="/"
       />
       <ReactLenis root options={{ autoRaf: false }} ref={lenisRef} />
       <div className="font-family-lato min-h-dvh min-w-dvw flex flex-col overflow-x-hidden">
@@ -43,17 +51,16 @@ export default function Layout() {
 
         <Header />
 
-        <main id="main-content" className="flex-grow pt-16 md:pt-20" role="main">
+        <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-grow pt-16 md:pt-20 outline-none">
           <Home />
-          <ProductShowcase />
+          <Soluciones />
+          <Clientes />
           <About />
-          <Services />
+          <ProductShowcase />
           <Portfolio />
         </main>
 
         <Contact />
-
-        <BallCursor ref={ballCursorRef} />
       </div>
     </>
   );

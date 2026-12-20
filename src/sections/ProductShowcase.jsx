@@ -1,102 +1,45 @@
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useState, useEffect } from "react";
+import { useRef } from "react";
 import { Link } from "react-router";
+import BotonPausa from "../components/common/BotonPausa";
+import Imagen from "../components/common/Imagen";
 import { products } from "../data/products";
-
-gsap.registerPlugin(ScrollTrigger);
+import useAlBajar, { aparecer } from "../hooks/useAlBajar";
+import useCarrusel from "../hooks/useCarrusel";
 
 export default function ProductShowcase() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const ref = useRef(null);
+  const { actual, ir, siguiente, anterior, pausado, alternarPausa, girando, zona } = useCarrusel(products.length, 5000);
+  const currentProduct = products[actual];
 
-  // Auto-avance del carrusel cada 5 segundos
-  useEffect(() => {
-    if (isPaused) return;
-
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % products.length);
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [isPaused]);
-
-  // Animaciones GSAP con ScrollTrigger
-  useGSAP(() => {
-    const tl = gsap.timeline({
-      ease: "power4.out",
-      scrollTrigger: {
-        trigger: "#product-showcase-section",
-        start: "top bottom",
-        end: "center bottom",
-        scrub: true,
-      },
-    });
-
-    tl.from("#showcase-title", {
-      x: -100,
-      alpha: 0,
-      duration: 1.5,
-    })
-      .from(
-        "#product-carousel",
-        {
-          y: 100,
-          alpha: 0,
-          scale: 0.95,
-          duration: 1.5,
-        },
-        "<0.2"
-      )
-      .from(
-        "#showcase-cta",
-        {
-          x: 100,
-          alpha: 0,
-          duration: 1.5,
-        },
-        "<0.2"
-      );
-  }, []);
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % products.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + products.length) % products.length);
-  };
-
-  const currentProduct = products[currentSlide];
+  useAlBajar(ref, () => aparecer("#showcase-title, #product-carousel, #showcase-cta"));
 
   return (
     <section
+      ref={ref}
       id="product-showcase-section"
       className="py-16 lg:py-20 px-5 md:px-10 lg:px-14 flex flex-col justify-center bg-[#E8EEF2]"
       aria-labelledby="showcase-heading"
-      aria-roledescription="carrusel de productos destacados"
     >
       {/* Heading oculto para accesibilidad */}
       <h2 id="showcase-heading" className="sr-only">
         Productos destacados de nuestra tienda
       </h2>
 
-      {/* Live region para anuncios de cambio de slide */}
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {`Mostrando ${currentProduct.name}, producto ${currentSlide + 1} de ${products.length}`}
+      {/* Anuncia el producto cuando la persona lo cambia, no en cada avance automático */}
+      <div aria-live={girando ? "off" : "polite"} aria-atomic="true" className="sr-only">
+        {`Mostrando ${currentProduct.name}, producto ${actual + 1} de ${products.length}`}
       </div>
 
       {/* Grid principal */}
       <div className="max-w-[90rem] mx-auto w-full grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-16 xl:gap-20 items-center">
         {/* Columna izquierda - Título */}
         <div id="showcase-title" className="text-center lg:text-left">
-          <span className="text-sm lg:text-base xl:text-lg font-semibold text-[#DC3545] uppercase tracking-wider">
+          <span className="text-sm lg:text-base xl:text-lg font-semibold text-[#C22A39] uppercase tracking-wider">
             Nuestra Tienda
           </span>
           <h3 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-family-oswald text-[#0A2342] mt-2 leading-tight">
             Productos{" "}
-            <span className="text-[#2f5597] line-through">Destacados</span>
+            <span className="text-[#2f5597]">Destacados</span>
           </h3>
           <p className="text-lg lg:text-xl xl:text-2xl text-[#4A5568] mt-4 max-w-md lg:max-w-lg mx-auto lg:mx-0">
             Tecnología de calidad seleccionada para ti
@@ -107,48 +50,46 @@ export default function ProductShowcase() {
         <div
           id="product-carousel"
           className="relative lg:scale-110 xl:scale-115 2xl:scale-120 origin-center"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocus={() => setIsPaused(true)}
-          onBlur={() => setIsPaused(false)}
+          role="group"
+          aria-roledescription="carrusel"
+          aria-label="Productos destacados"
+          {...zona}
         >
           <div className="relative overflow-hidden rounded-2xl shadow-2xl bg-white">
             {/* Imagen del producto */}
             <div className="aspect-[4/3] md:aspect-square lg:aspect-[4/3] relative">
               {products.map((product, index) => (
-                <div
+                <Imagen
                   key={product.id}
-                  className={`absolute inset-0 transition-opacity duration-700 ${
-                    index === currentSlide
-                      ? "opacity-100"
-                      : "opacity-0 pointer-events-none"
+                  nombre={product.image}
+                  sizes="(min-width: 1024px) 30vw, 92vw"
+                  alt={`${product.name} - ${product.category}`}
+                  aria-hidden={index !== actual}
+                  loading="lazy"
+                  className={`absolute inset-0 w-full h-full object-contain p-8 transition-opacity duration-700 ${
+                    index === actual ? "opacity-100" : "opacity-0"
                   }`}
-                >
-                  <img
-                    src={product.image}
-                    alt={`${product.name} - ${product.category}`}
-                    className="w-full h-full object-contain p-8"
-                  />
-                </div>
+                />
               ))}
             </div>
 
             {/* Info del producto */}
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#0A2342] to-transparent p-4 pt-12">
-              <span className="text-[#DC3545] text-xs font-semibold uppercase tracking-wider">
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#0A2342] via-[#0A2342]/85 via-60% to-transparent p-4 pt-12">
+              <span className="text-[#FF8E99] text-xs font-semibold uppercase tracking-wider">
                 {currentProduct.category}
               </span>
               <h4 className="text-white text-lg font-family-oswald font-bold mt-0.5">
                 {currentProduct.name}
               </h4>
-              <span className="text-[#4A90E2] text-base font-bold">
+              <span className="text-[#8FAEDD] text-base font-bold">
                 {currentProduct.price}
               </span>
             </div>
 
             {/* Controles de navegación */}
             <button
-              onClick={prevSlide}
+              type="button"
+              onClick={anterior}
               aria-label="Producto anterior"
               className="absolute left-3 top-1/2 -translate-y-1/2 bg-[#0A2342]/80 hover:bg-[#0A2342] text-white p-2 rounded-full transition-all hover:scale-110"
             >
@@ -167,7 +108,8 @@ export default function ProductShowcase() {
               </svg>
             </button>
             <button
-              onClick={nextSlide}
+              type="button"
+              onClick={siguiente}
               aria-label="Siguiente producto"
               className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#0A2342]/80 hover:bg-[#0A2342] text-white p-2 rounded-full transition-all hover:scale-110"
             >
@@ -187,26 +129,25 @@ export default function ProductShowcase() {
             </button>
           </div>
 
-          {/* Indicadores (dots) */}
-          <div
-            className="flex justify-center gap-2 lg:gap-3 mt-4 lg:mt-6"
-            role="tablist"
-            aria-label="Navegación de productos"
-          >
+          {/* Indicadores: el punto es pequeño, pero el área para tocar mide 24 px */}
+          <div className="flex justify-center items-center lg:gap-1 mt-3 lg:mt-5">
             {products.map((product, index) => (
               <button
                 key={product.id}
-                role="tab"
-                aria-selected={currentSlide === index}
-                aria-label={`Ir al producto ${index + 1}: ${product.name}`}
-                onClick={() => setCurrentSlide(index)}
-                className={`h-3 lg:h-4 rounded-full transition-all duration-300 ${
-                  index === currentSlide
-                    ? "bg-[#DC3545] w-8 lg:w-10"
-                    : "bg-[#CBD5E0] hover:bg-[#4A90E2] w-3 lg:w-4"
-                }`}
-              />
+                type="button"
+                aria-label={`Producto ${index + 1}: ${product.name}`}
+                aria-current={index === actual}
+                onClick={() => ir(index)}
+                className="group h-6 min-w-6 grid place-items-center"
+              >
+                <span
+                  className={`h-3 lg:h-4 rounded-full transition-all duration-300 ${
+                    index === actual ? "bg-[#DC3545] w-8 lg:w-10" : "bg-[#CBD5E0] group-hover:bg-[#4A90E2] w-3 lg:w-4"
+                  }`}
+                />
+              </button>
             ))}
+            <BotonPausa pausado={pausado} alternar={alternarPausa} className="ml-2 w-6 h-6 grid place-items-center text-[#2f5597] hover:text-[#0A2342]" />
           </div>
         </div>
 
@@ -242,7 +183,7 @@ export default function ProductShowcase() {
             </svg>
             Explorar Tienda
           </Link>
-          <p className="text-sm lg:text-base text-[#4A90E2] mt-4 lg:mt-6">Envíos a toda Colombia</p>
+          <p className="text-sm lg:text-base text-[#2f5597] mt-4 lg:mt-6">Envíos a toda Colombia</p>
         </div>
       </div>
     </section>

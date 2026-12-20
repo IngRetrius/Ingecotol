@@ -1,92 +1,24 @@
 @import "tailwindcss";
 
-/* Oswald Font Family */
+/* Oswald y Lato en WOFF2, solo alfabeto latino. Se generan con scripts/fuentes.py. */
 @font-face {
   font-family: 'Oswald';
-  src: url('/fonts/Oswald/Oswald-VariableFont_wght.ttf') format('truetype-variations');
+  src: url('/fonts/titulos.woff2') format('woff2');
   font-weight: 200 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Lato Font Family */
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-Thin.ttf') format('truetype');
-  font-weight: 100;
-  font-style: normal;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-ThinItalic.ttf') format('truetype');
-  font-weight: 100;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-Light.ttf') format('truetype');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-LightItalic.ttf') format('truetype');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-Regular.ttf') format('truetype');
+  src: url('/fonts/texto.woff2') format('woff2');
   font-weight: 400;
-  font-style: normal;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-Italic.ttf') format('truetype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-Bold.ttf') format('truetype');
+  src: url('/fonts/texto-negrita.woff2') format('woff2');
   font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-BoldItalic.ttf') format('truetype');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-Black.ttf') format('truetype');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/Lato/Lato-BlackItalic.ttf') format('truetype');
-  font-weight: 900;
-  font-style: italic;
   font-display: swap;
 }
 
@@ -102,8 +34,15 @@
 }
 
 html {
-  scroll-behavior: smooth;
   overflow-x: hidden;
+  /* Al moverse con el teclado, lo enfocado no queda debajo del encabezado fijo. */
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -174,6 +113,12 @@ html {
   box-shadow: 0 4px 15px rgba(0,0,0,0.1);
   transition: all 0.4s ease;
   cursor: pointer;
+  animation: tarjeta-entra 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) calc(var(--turno) * 50ms) backwards;
+}
+
+/* Arranca visible a medias: la primera foto se ve desde el primer momento. */
+@keyframes tarjeta-entra {
+  from { transform: translateY(40px); opacity: 0.3; }
 }
 
 @media (max-width: 1024px) {
@@ -201,6 +146,14 @@ html {
   transform: scale(1.08);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .masonry-item,
+  .masonry-image {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* === MASONRY OVERLAY === */
 .masonry-overlay {
   position: absolute;
@@ -209,7 +162,7 @@ html {
   right: 0;
   top: 0;
   padding: 1.5rem;
-  background: linear-gradient(to top, rgba(10, 35, 66, 0.9) 0%, rgba(10, 35, 66, 0.4) 50%, rgba(10, 35, 66, 0) 100%);
+  background: linear-gradient(to top, rgba(10, 35, 66, 0.95) 0%, rgba(10, 35, 66, 0.8) 45%, rgba(10, 35, 66, 0) 100%);
   opacity: 0;
   transition: opacity 0.4s ease;
   display: flex;
@@ -218,8 +171,16 @@ html {
   align-items: flex-start;
 }
 
-.masonry-item:hover .masonry-overlay {
+.masonry-item:hover .masonry-overlay,
+.masonry-item:has(:focus-visible) .masonry-overlay {
   opacity: 1;
+}
+
+/* En celular no hay puntero: la información no aparece, así que sus botones tampoco reciben el toque. */
+@media (hover: none) {
+  .masonry-overlay {
+    pointer-events: none;
+  }
 }
 
 .masonry-title {
@@ -232,7 +193,7 @@ html {
 }
 
 .masonry-category {
-  color: #DC3545;
+  color: #FF8E99;
   font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -241,7 +202,7 @@ html {
 }
 
 .masonry-price {
-  color: #4A90E2;
+  color: #8FAEDD;
   font-size: 1.25rem;
   font-weight: 700;
   font-family: 'Oswald', sans-serif;
@@ -299,13 +260,13 @@ html {
 
 /* === SEO: Skip Link === */
 .skip-link {
-  position: absolute;
-  top: -40px;
+  position: fixed;
+  top: -60px;
   left: 0;
   background: #0A2342;
   color: white;
   padding: 8px 16px;
-  z-index: 100;
+  z-index: 110;
   text-decoration: none;
   font-family: 'Lato', sans-serif;
 }
@@ -314,3 +275,843 @@ html {
   top: 0;
 }
 
+/* Foco del teclado: claro sobre fondos oscuros, azul sobre los claros. */
+:focus-visible {
+  outline: 3px solid #2f5597;
+  outline-offset: 2px;
+}
+
+:is(#header-bar, #contact-section, .foco-claro) :focus-visible,
+.skip-link:focus-visible {
+  outline-color: #fff;
+}
+
+/* === ENCABEZADO === */
+#header-bar {
+  animation: encabezado-entra 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
+}
+
+@keyframes encabezado-entra {
+  from { transform: translateY(-100px); opacity: 0; }
+}
+
+#mobile-menu {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease-in, opacity 0.3s ease-in;
+}
+
+#mobile-menu[data-abierto="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.4s ease-out, opacity 0.4s ease-out;
+}
+
+#mobile-menu ul {
+  min-height: 0;
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #header-bar,
+  .category-filter {
+    animation: none;
+  }
+
+  #mobile-menu {
+    transition: none !important;
+  }
+}
+
+.category-filter {
+  animation: filtro-entra 0.5s ease-out calc(0.3s + var(--turno) * 0.1s) backwards;
+}
+
+@keyframes filtro-entra {
+  from { transform: translateY(-20px); opacity: 0; }
+}
+
+
+/* === INICIO === */
+.inicio {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding: 2.5rem 1.25rem 3rem;
+  background: #fff;
+  color: #4A5568;
+  overflow: hidden;
+  scroll-margin-top: 5rem;
+}
+
+.inicio h1 {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  font-size: min(14.5vw, 5.5rem);
+  line-height: 1.06;
+  color: #0A2342;
+  text-wrap: balance;
+}
+
+.inicio-texto > p {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.inicio-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+.inicio-boton {
+  padding: 0.95rem 1.6rem;
+  background: #DC3545;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.inicio-boton:hover {
+  background: #A02128;
+}
+
+.inicio-enlace {
+  padding: 0.5rem 0;
+  color: #2f5597;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 2px;
+}
+
+.inicio-enlace:hover {
+  color: #0A2342;
+}
+
+.inicio-boton:focus-visible,
+.inicio-enlace:focus-visible {
+  outline: 3px solid #2f5597;
+  outline-offset: 4px;
+}
+
+/* Sale un poco del margen para que la maqueta sea lo más grande de la pantalla. */
+.maqueta {
+  position: relative;
+  width: 110vw;
+  margin-left: calc(50% - 55vw);
+}
+
+.maqueta img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Un solo movimiento: el cable sale del gabinete y cada equipo se enciende cuando le llega (MaquetaSede.jsx).
+   El texto nunca espera. */
+.maqueta .maqueta-encendida,
+.maqueta-lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .maqueta[data-terminada="false"] .maqueta-encendida {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .inicio {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1rem;
+    min-height: calc(100svh - 5rem);
+    padding: 1.5rem 0 1.5rem 3.5rem;
+    overflow: hidden;
+  }
+
+  .inicio h1 {
+    font-size: min(5.6vw, 12.5svh);
+  }
+
+  .inicio-texto {
+    position: relative;
+    z-index: 1;
+  }
+
+  .inicio-texto > p {
+    max-width: 27rem;
+    margin-top: min(1.75rem, 3svh);
+    font-size: min(1.375rem, 1.6vw);
+  }
+
+  .inicio-acciones {
+    margin-top: min(2.25rem, 4svh);
+  }
+
+  .maqueta {
+    justify-self: center;
+    width: min(100%, (100svh - 6rem) * 1.304);
+    margin-left: 0;
+  }
+}
+
+/* === SOLUCIONES (sección de pantalla completa) === */
+/* Un cuarto oscuro: la foto es la única luz y tiñe la pared; el cable rojo la enciende. */
+.soluciones {
+  --toma-y: 2.5rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  min-height: calc(100svh - 4rem);
+  scroll-margin-top: 4rem;
+  background: #0A2342;
+  color: #fff;
+}
+
+.soluciones-luz {
+  position: absolute;
+  z-index: -1;
+  inset: 12% -10% 0;
+}
+
+.soluciones-luz img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: saturate(1.5);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+  transition: opacity 0.6s ease;
+}
+
+.soluciones-luz img[data-activa="true"] {
+  opacity: 0.6;
+}
+
+.soluciones-fotos {
+  position: relative;
+  grid-area: 2 / 1;
+  height: 50vw;
+  margin-left: 1.25rem;
+  overflow: hidden;
+  background: #061529;
+  box-shadow: 0 1.5rem 3.5rem rgb(3 12 26 / 0.55);
+}
+
+/* Debajo de la foto sigue su reflejo; el panel de vidrio va encima y lo desenfoca. Así la foto nunca queda cortada. */
+.soluciones-reflejo {
+  position: relative;
+  grid-area: 3 / 1;
+  margin-left: 1.25rem;
+  overflow: hidden;
+}
+
+.soluciones-reflejo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scaleY(-1);
+  transition: opacity 0.5s ease 0.15s;
+}
+
+.soluciones-reflejo img[data-activa="true"] {
+  opacity: 1;
+}
+
+.soluciones-fotos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.soluciones-fotos img[data-estado] {
+  visibility: visible;
+}
+
+.soluciones-fotos img[data-estado="activa"] {
+  z-index: 1;
+  animation: soluciones-encender 0.7s cubic-bezier(0.3, 0, 0.2, 1) 0.15s backwards;
+}
+
+@keyframes soluciones-encender {
+  from { clip-path: circle(0 at var(--toma-x, 80%) var(--toma-y)); filter: brightness(1.8); }
+  to { clip-path: circle(150% at var(--toma-x, 80%) var(--toma-y)); filter: none; }
+}
+
+/* Toma de red: placa blanca montada en el borde de la foto. */
+.soluciones-toma {
+  position: relative;
+  z-index: 2;
+  grid-area: 2 / 1;
+  justify-self: end;
+  align-self: start;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 13%;
+  translate: 0 -50%;
+  border-radius: 4px;
+  background: linear-gradient(160deg, #fff, #cfd9e8);
+  box-shadow: 0 5px 12px rgb(3 12 26 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.6);
+}
+
+.soluciones-toma::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border-radius: 2px;
+  background: #0A2342;
+  box-shadow: inset 0 2px 3px #000;
+}
+
+.soluciones-cable {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.soluciones-cable-sombra { stroke: rgb(3 12 26 / 0.45); stroke-width: 9; translate: 3px 9px; filter: blur(4px); }
+.soluciones-cable-borde { stroke: #A02128; stroke-width: 8; }
+.soluciones-cable-cuerpo { stroke: #DC3545; stroke-width: 6; }
+.soluciones-cable-brillo { stroke: #ff8e99; stroke-width: 1.5; translate: -0.5px -1.5px; opacity: 0.85; }
+
+.soluciones-conector { stroke-linecap: butt; stroke-width: 12; }
+.soluciones-conector-cuerpo { stroke: #C22C3B; filter: drop-shadow(0 4px 3px rgb(3 12 26 / 0.45)); }
+.soluciones-conector-estrias { stroke: #8E1B25; stroke-dasharray: 1.5 3; }
+
+.soluciones-lista {
+  padding: 1.75rem 1.25rem 2.25rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: min(12.5vw, 7svh);
+  line-height: 1.12;
+}
+
+/* Rojo de la marca, un poco más claro para que se lea sobre el azul. */
+.soluciones-lista h2 {
+  color: #F04A5B;
+}
+
+.soluciones-lista [role="tablist"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.soluciones-lista [role="tab"] {
+  color: #8FAEDD;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: color 0.2s ease, transform 0.3s ease;
+}
+
+.soluciones-lista [role="tab"]:hover {
+  color: #C9DAF4;
+}
+
+.soluciones-lista [role="tab"][aria-selected="true"] {
+  color: #fff;
+  transform: translateX(0.35em);
+}
+
+.soluciones-lista [role="tab"]:focus-visible,
+.soluciones-paneles a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Los paneles comparten la misma celda: la altura no salta al cambiar. */
+.soluciones-paneles {
+  position: relative;
+  z-index: 2;
+  grid-area: 3 / 1;
+  display: grid;
+  padding: 1.5rem 1.25rem 2rem;
+  background: rgb(10 35 66 / 0.9);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .soluciones-paneles {
+    background: linear-gradient(105deg, rgb(10 35 66 / var(--vidrio, 0.8)), rgb(10 35 66 / calc(var(--vidrio, 0.8) - 0.1)));
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+  }
+}
+
+.soluciones-paneles [role="tabpanel"] {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.soluciones-paneles [role="tabpanel"][data-activa="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.soluciones-paneles p {
+  font-size: 1.125rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.soluciones-paneles ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 1.5rem;
+  width: 100%;
+  margin-top: 1.25rem;
+  color: #E3ECF8;
+}
+
+.soluciones-paneles a {
+  margin-top: 1.5rem;
+  padding: 0.8rem 1.5rem;
+  background: #DC3545;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.soluciones-paneles a:hover {
+  background: #A02128;
+}
+
+@media (min-width: 768px) {
+  .soluciones {
+    min-height: calc(100svh - 5rem);
+    scroll-margin-top: 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .soluciones {
+    --toma-x: 0;
+    --vidrio: 0.7;
+    --toma-y: 34%;
+    grid-template: minmax(0, 1fr) auto / 46fr 54fr;
+  }
+
+  .soluciones-luz {
+    inset: -20% -25% -15% 12%;
+  }
+
+  .soluciones-lista {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    padding: 0 0 0 3.5rem;
+    font-size: min(6.9vw, (100svh - 10rem) / 5.5);
+    line-height: 1.1;
+  }
+
+  .soluciones-fotos {
+    grid-area: 1 / 2;
+    height: auto;
+    min-height: 14rem;
+    margin: 0;
+  }
+
+  .soluciones-toma {
+    grid-area: 1 / 2;
+    justify-self: start;
+    align-self: start;
+    top: var(--toma-y);
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    translate: -50% -50%;
+  }
+
+  .soluciones-toma::before {
+    inset: 0.65rem;
+  }
+
+  .soluciones-reflejo {
+    grid-area: 2 / 2;
+    margin: 0;
+  }
+
+  /* El vidrio se sale un poco de la foto: se ve la pared a través de él. */
+  .soluciones-paneles {
+    grid-area: 2 / 2;
+    margin-left: -2.5rem;
+    padding: min(2rem, 3.6svh) 3.5rem min(2.25rem, 4svh) 2.5rem;
+  }
+
+  .soluciones-paneles [role="tabpanel"] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    align-content: start;
+    gap: min(1.25rem, 2.2svh) 2rem;
+  }
+
+  .soluciones-paneles p {
+    align-self: center;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  }
+
+  .soluciones-paneles ul {
+    grid-area: 2 / 1 / 3 / 3;
+    margin-top: 0;
+  }
+
+  .soluciones-paneles a {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .soluciones-paneles ul {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    column-gap: min(3.5rem, 3vw);
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soluciones * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* === CLIENTES === */
+/* El relieve del Tolima con los municipios donde hay trabajos encendidos (MapaTolima.jsx). */
+.clientes {
+  padding: 3.5rem 1.25rem 3rem;
+  background: #fff;
+  color: #4A5568;
+  overflow: hidden;
+  scroll-margin-top: 4rem;
+}
+
+.clientes-cuadro {
+  display: grid;
+  max-width: 90rem;
+  margin: 0 auto;
+}
+
+.clientes h2 {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  font-size: min(11.5vw, 4.5rem);
+  line-height: 1.06;
+  color: #0A2342;
+  text-wrap: balance;
+}
+
+.clientes-texto p {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* Los nombres del lado derecho quedan por fuera de la imagen. */
+.mapa {
+  position: relative;
+  width: min(86%, 30rem);
+  margin: 1.5rem 0 0.5rem;
+  isolation: isolate;
+}
+
+.mapa img,
+.mapa svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mapa-municipios {
+  mix-blend-mode: multiply;
+}
+
+.mapa-municipios path {
+  fill: #2f5597;
+  stroke: #0A2342;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 0.2s ease, opacity 0.5s ease calc(var(--turno) * 130ms);
+}
+
+.mapa-municipios path[data-activo="true"] {
+  fill: #DC3545;
+}
+
+.mapa-lineas {
+  pointer-events: none;
+}
+
+.mapa-lineas path {
+  fill: none;
+  stroke: #0A2342;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.mapa-lineas circle {
+  fill: #fff;
+}
+
+.mapa-lineas g,
+.mapa-rotulo {
+  transition: color 0.2s ease, opacity 0.5s ease calc(var(--turno) * 130ms + 150ms);
+}
+
+.mapa[data-encendido="false"] :is(path, g, .mapa-rotulo) {
+  opacity: 0;
+}
+
+.mapa-rotulo {
+  position: absolute;
+  padding: 0.3rem 0.35rem;
+  transform: translateY(-50%);
+  font-family: 'Oswald', sans-serif;
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: #0A2342;
+  cursor: pointer;
+}
+
+.mapa-rotulo[data-lado="izquierda"] {
+  transform: translate(-100%, -50%);
+}
+
+.mapa-rotulo[data-lado="dentro"] {
+  transform: translate(-50%, -50%);
+  font-size: 1.375rem;
+  color: #fff;
+}
+
+.mapa-rotulo[data-activo="true"]:not([data-lado="dentro"]) {
+  color: #C22A39;
+}
+
+.clientes-listas {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1.75rem 1.25rem;
+}
+
+.clientes h3 {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: #2f5597;
+}
+
+.clientes li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  color: #0A2342;
+  transition: color 0.2s ease;
+}
+
+.clientes li[data-activo="true"] {
+  color: #C22A39;
+}
+
+.clientes li img {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+}
+
+.clientes li small {
+  display: block;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9375rem;
+  color: #4A5568;
+}
+
+.clientes-empresas {
+  margin-top: 2.25rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: #2f5597;
+}
+
+.clientes-fuente {
+  margin-top: 1.5rem;
+  font-size: 0.8125rem;
+}
+
+/* Entre 1024 y 1199 px el mapa va al lado y la lista usa la forma compacta del celular. */
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 1200px) {
+  .clientes-listas {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: min(4.5rem, 5vw);
+  }
+
+  .clientes li {
+    padding: 0.2rem 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .clientes li small {
+    display: inline;
+    margin-left: 0.6rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .clientes {
+    padding: clamp(2.5rem, 7vh, 5rem) 3.5rem 2.5rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .clientes-cuadro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 3rem;
+  }
+
+  .clientes-cuadro > * {
+    grid-column: 1;
+  }
+
+  .clientes h2 {
+    max-width: 12em;
+    font-size: clamp(2.75rem, min(4.6vw, 8vh), 5rem);
+  }
+
+  .clientes .mapa {
+    grid-area: 1 / 2 / 5 / 3;
+    width: auto;
+    height: min(50vw, max(34rem, 100vh - 10.5rem), 52rem);
+    margin: 0 4.5rem 0 0;
+  }
+
+  .clientes-listas {
+    margin-top: 2rem;
+  }
+
+  .clientes-empresas {
+    font-size: clamp(1.75rem, 2.3vw, 2.25rem);
+  }
+
+  .clientes-fuente {
+    align-self: end;
+  }
+}
+
+@media (min-width: 1280px) {
+  .clientes li {
+    font-size: 1.375rem;
+  }
+
+  .mapa-rotulo {
+    font-size: 1.125rem;
+  }
+
+  .mapa-rotulo[data-lado="dentro"] {
+    font-size: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clientes * {
+    transition: none !important;
+  }
+}
+
+/* === NOSOTROS === */
+/* Solo el título, a todo el ancho, y el NIT en la esquina. */
+.nosotros {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 60svh;
+  padding: 5rem 1.25rem;
+  background: #0A2342;
+  scroll-margin-top: 4rem;
+}
+
+.nosotros h2 {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  font-size: min(11.5vw, 4.75rem);
+  line-height: 1.12;
+  text-align: center;
+  color: #fff;
+}
+
+.nosotros h2 span {
+  display: block;
+  text-wrap: balance;
+}
+
+.nosotros p {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  color: #C9DAF4;
+}
+
+@media (min-width: 768px) {
+  .nosotros {
+    scroll-margin-top: 5rem;
+  }
+
+  .nosotros h2 {
+    font-size: min(7.2vw, 9rem);
+  }
+
+  .nosotros h2 span {
+    white-space: nowrap;
+  }
+
+  .nosotros p {
+    right: 3.5rem;
+    bottom: 2rem;
+    font-size: 1.125rem;
+  }
+}

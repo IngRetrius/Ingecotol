@@ -4,101 +4,80 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- SEO Meta Tags -->
-    <title>Ingecotol Ltda.</title>
-    <meta name="description" content="Ingecotol Ltda - Empresa líder en telecomunicaciones en Colombia. Más de 20 años de experiencia, calidad y variedad a su servicio. Soluciones integrales para proyectos de infraestructura.">
-    <meta name="keywords" content="telecomunicaciones, Colombia, infraestructura, redes, cableado estructurado, fibra óptica, Ingecotol">
-    <meta name="author" content="Ingecotol Ltda">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://ingecotol.com/">
+    <!--pagina-->
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://ingecotol.com/">
-    <meta property="og:title" content="Ingecotol Ltda | Telecomunicaciones">
-    <meta property="og:description" content="Empresa líder en telecomunicaciones en Colombia. Experiencia, calidad y variedad a su servicio.">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:site_name" content="Ingecotol Ltda">
     <meta property="og:image" content="https://ingecotol.com/images/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:locale" content="es_CO">
-    <meta property="og:site_name" content="Ingecotol Ltda">
-
-    <!-- Twitter Card -->
+    <meta property="og:image:alt" content="Ingecotol Ltda: maqueta de una sede con computadores, pantallas, red y cámaras instalados">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://ingecotol.com/">
-    <meta name="twitter:title" content="Ingecotol Ltda | Telecomunicaciones">
-    <meta name="twitter:description" content="Empresa líder en telecomunicaciones en Colombia. Experiencia, calidad y variedad a su servicio.">
-    <meta name="twitter:image" content="https://ingecotol.com/images/og-image.jpg">
 
-    <!-- Favicon y Apple Touch Icon -->
-    <link rel="icon" type="image/svg+xml" href="/icons/under-score.svg">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icono-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#0A2342">
-    <meta name="msapplication-TileColor" content="#0A2342">
 
-    <!-- Preload critical fonts -->
-    <link rel="preload" href="/fonts/Oswald/Oswald-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="/fonts/Lato/Lato-Regular.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="/fonts/Lato/Lato-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/fonts/titulos.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/texto.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/texto-negrita.woff2" as="font" type="font/woff2" crossorigin>
 
-    <!-- JSON-LD Schema Markup -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Ingecotol Ltda",
-      "alternateName": "Ingecotol",
-      "url": "https://ingecotol.com",
-      "logo": "https://ingecotol.com/images/Logo ingecotol.png",
-      "description": "Empresa líder en telecomunicaciones en Colombia con más de 20 años de experiencia.",
-      "foundingDate": "2005",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Colombia",
-        "addressCountry": "CO"
-      },
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "sales",
-        "availableLanguage": ["Spanish"]
-      },
-      "sameAs": [],
-      "areaServed": {
-        "@type": "Country",
-        "name": "Colombia"
-      },
-      "serviceType": [
-        "Telecomunicaciones",
-        "Cableado Estructurado",
-        "Fibra Óptica",
-        "Infraestructura de Redes"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://ingecotol.com/#sitio",
+          "url": "https://ingecotol.com/",
+          "name": "Ingecotol Ltda",
+          "alternateName": "Ingecotol",
+          "inLanguage": "es-CO",
+          "publisher": { "@id": "https://ingecotol.com/#empresa" }
+        },
+        {
+          "@type": "LocalBusiness",
+          "@id": "https://ingecotol.com/#empresa",
+          "name": "Ingecotol Ltda",
+          "legalName": "Ingeniería y Telecomunicaciones Ingecotol Ltda",
+          "taxID": "900.275.427-6",
+          "foundingDate": "2009",
+          "url": "https://ingecotol.com/",
+          "logo": "https://ingecotol.com/icons/icono-192.png",
+          "image": "https://ingecotol.com/images/og-image.jpg",
+          "description": "Computadores, redes, cámaras, sonido y software para empresas, colegios y entidades públicas del Tolima. Visita sin costo en Ibagué.",
+          "telephone": "+57 312 666 8483",
+          "email": "ingecotol@hotmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Ibagué",
+            "addressRegion": "Tolima",
+            "addressCountry": "CO"
+          },
+          "areaServed": { "@type": "State", "name": "Tolima" },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "08:00",
+              "closes": "18:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": "Saturday",
+              "opens": "08:00",
+              "closes": "13:00"
+            }
+          ]
+        }
       ]
-    }
-    </script>
-
-    <!-- LocalBusiness Schema -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": "Ingecotol Ltda",
-      "image": "https://ingecotol.com/images/Logo ingecotol.png",
-      "priceRange": "$$",
-      "address": {
-        "@type": "PostalAddress",
-        "addressCountry": "CO"
-      },
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "08:00",
-        "closes": "18:00"
-      }
     }
     </script>
   </head>
   <body>
-    <div id="root" class="max-w-dvw overflow-x-hidden"></div>
+    <div id="root" class="max-w-dvw overflow-x-hidden"><!--contenido--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

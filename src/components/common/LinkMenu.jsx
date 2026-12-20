@@ -7,7 +7,7 @@ export default function LinkMenu({ to, content }) {
   const isActive = location.pathname === to
 
   return (
-    <Link className="cursor-crosshair" to={to}>
+    <Link className="cursor-pointer" to={to}>
       <SlideButton content={content}
         style={{
           fontWeight: isActive ? 'bold' : 'normal',

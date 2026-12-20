@@ -76,7 +76,7 @@ export default function SlideButton({ content = "Click", style = {}, secondConte
 
   return (
     <div ref={containerRef} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} style={style} id="btn-container" className="gap-3 relative overflow-hidden border-b-2">
-      <div ref={buttonRef} id="back-btn" className="py-1 flex gap-3 relative cursor-crosshair">
+      <div ref={buttonRef} id="back-btn" className="py-1 flex gap-3 relative cursor-pointer">
         <span className="font-family-lato">
           {content}
         </span>
