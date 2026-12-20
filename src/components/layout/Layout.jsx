@@ -2,7 +2,6 @@ import Header from "./Header";
 import SEO from "../common/SEO";
 import { useRef } from "react";
 import Home from "../../sections/Home";
-import ProductShowcase from "../../sections/ProductShowcase";
 import About from "../../sections/About";
 import Soluciones from "../../sections/Soluciones";
 import Clientes from "../../sections/Clientes";
@@ -56,7 +55,6 @@ export default function Layout() {
           <Soluciones />
           <Clientes />
           <About />
-          <ProductShowcase />
           <Portfolio />
         </main>
 

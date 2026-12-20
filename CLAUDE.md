@@ -141,6 +141,9 @@ Real relief of Tolima (`public/images/clientes/tolima-*.webp`) with the municipa
 ### About (Nosotros)
 One large centered title and the NIT in the bottom right corner, nothing else (owner's decision: no figures, photo, partner names or extra text).
 
+### Portfolio (Ingecotol FC)
+Short strip before the contact: the team cut out of its photo (no frame, like the home model), standing behind the contact block that hides their legs; crest, motto and the teachers' discount with the link to the store. All 15 players must be visible at every size. The cutout comes from `08-marketing/equipo-fc/` (main repo). Owner's decision (2026-12-20): it is not in the menu, and the home page shows no products; the store is only in the menu and this link.
+
 ### Header
 Fixed navigation with collapsible mobile menu.
 - Background: Dark Blue (`#0A2342`)
@@ -154,7 +157,7 @@ Main app wrapper with:
 ## Animation System
 
 **Scroll:** use `src/hooks/useAlBajar.js`, never a loose `ScrollTrigger`. It skips everything with reduced motion; `useMedidasAlBajar` (in Layout) syncs Lenis and re-measures when the page height changes.
-- Text and cards: `aparecer(selector)`, a short entrance that plays once. Do not tie opacity of text to the scroll (it stays half-visible if the person stops)
+- Nothing else fades in while scrolling: text must always be visible
 - Scrubbed to the scroll, only two: the cable in Soluciones and the two lines of the title in Nosotros
 
 Other GSAP code must be wrapped in `useGSAP` hook:
@@ -219,5 +222,5 @@ Target WCAG 2.2 AA, checked with axe in every state (last: 2026-12-20, 0 failure
 - `#DC3545` only on white or as a background; on `#E8EEF2` use `#C22A39`, on dark `#FF8E99`
 - `#4A90E2` is never small text: on light use `#2f5597`, on dark `#8FAEDD`
 - Touch targets of at least 24 px, even when the dot is smaller
-- Carousels that advance alone use `useCarrusel` + `BotonPausa`
+- Nothing advances on its own; if a carousel returns, it needs a visible pause button
 - Dark areas with buttons carry the class `foco-claro` so the keyboard focus is visible

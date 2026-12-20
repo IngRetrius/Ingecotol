@@ -21,7 +21,7 @@ GRUPOS = [
     ("Logo blanco.png", [256, 400]),
     ("Logo ingecotol.png", [480, 900]),
     ("Logo Ingecotol FC 2d.png", [480, 900]),
-    ("fc/*", [480, 800, 1200]),
+    ("fc/equipo-recortado.png", [600, 900, 1170]),
     ("tienda/*/*", [320, 700, 1024]),
     ("soluciones/*", [800, 1200, 1600]),
     ("inicio/sede-apagada-2000.webp", [800, 1100, 1500, 2000]),

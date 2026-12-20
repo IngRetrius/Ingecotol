@@ -22,7 +22,6 @@ export default function Header() {
     { href: "#soluciones-section", content: "Soluciones", type: "anchor" },
     { href: "#clientes-section", content: "Clientes", type: "anchor" },
     { href: "#about-section", content: "Nosotros", type: "anchor" },
-    { href: "#portfolio-section", content: "Ingecotol FC", type: "anchor" },
     { to: "/tienda", content: "Tienda", type: "link" },
     { href: "#contact-section", content: "Contacto", type: "anchor" },
   ]
