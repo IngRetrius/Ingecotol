@@ -2,6 +2,12 @@
 
 This file provides guidance to Claude Code when working with code in this repository.
 
+## Reglas de trabajo
+
+- **Frontend**: cada vez que se modifique la interfaz (páginas, secciones, componentes, estilos, colores, textos visibles), cargar primero la skill `frontend-design`, también en cambios pequeños. Si no está instalada, avisar y pedir que se instale antes de empezar.
+- Antes de diseñar algo nuevo, investigar referencias en internet si hace falta.
+- No inventar datos: las cifras, clientes y proyectos que se publiquen deben tener soporte en los documentos de la empresa.
+
 ## Project Overview
 
 **Ingecotol ltda** is a professional corporate website for a telecommunications company. Built with React 19 + Vite 7, featuring a sophisticated animation system with GSAP and smooth scrolling with Lenis.
@@ -10,7 +16,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 - React 19.1.1 with React Router 7.8.2
 - Vite 7.1.2 (build tool)
 - Tailwind CSS 4.1.12
-- GSAP 3.13.0 with SplitText, ScrollTrigger, Physics2DPlugin
+- GSAP 3.13.0 with ScrollTrigger
 - Lenis 1.3.11 (smooth scrolling)
 
 ## Development Commands
@@ -20,6 +26,8 @@ pnpm dev      # Start development server (http://localhost:5173)
 pnpm build    # Build for production
 pnpm preview  # Preview production build
 pnpm lint     # Run ESLint
+python3 scripts/imagenes.py   # Light WebP versions of every photo (needs Pillow)
+python3 scripts/fuentes.py    # TTF -> small WOFF2 (needs fonttools, brotli)
 ```
 
 ## Project Structure
@@ -30,8 +38,8 @@ blank-studio/
 │   ├── components/
 │   │   ├── common/           # Reusable UI components
 │   │   │   ├── AnchorMenu.jsx
-│   │   │   ├── BallCursor.jsx
-│   │   │   ├── InkButton.jsx
+│   │   │   ├── MaquetaSede.jsx   # Maqueta 3D del inicio (dos renders)
+│   │   │   ├── MapaTolima.jsx    # Mapa de Clientes (relieve + municipios en SVG)
 │   │   │   ├── LinkMenu.jsx
 │   │   │   ├── SimpleButton.jsx
 │   │   │   └── SlideButton.jsx
@@ -39,28 +47,29 @@ blank-studio/
 │   │       ├── Header.jsx
 │   │       └── Layout.jsx
 │   ├── pages/
-│   │   ├── Intro.jsx         # Landing page with brand animation
 │   │   ├── Tienda.jsx        # Product catalog (masonry grid)
 │   │   └── NotFound.jsx      # 404 page
 │   ├── sections/             # Main app sections
 │   │   ├── Home.jsx
 │   │   ├── About.jsx
-│   │   ├── Services.jsx
+│   │   ├── Soluciones.jsx    # Pantalla completa: las 4 soluciones (datos en src/data/soluciones.js)
+│   │   ├── Clientes.jsx      # Colegios y empresas (datos en src/data/clientes.js)
 │   │   ├── Portfolio.jsx
 │   │   └── Contact.jsx
 │   ├── hooks/
-│   │   ├── useFontLoading.js
 │   │   └── useLocationHash.js
 │   ├── theme/
 │   │   └── colors.js         # Centralized color palette
 │   ├── router/
-│   │   └── index.jsx         # Route configuration
+│   │   └── rutas.jsx         # Routes, each page downloaded on its own
 │   ├── main.jsx
+│   ├── prerender.jsx         # Writes a page as HTML (build only)
 │   └── index.css             # Global styles + Tailwind
 ├── public/
 │   ├── fonts/                # Oswald + Lato font files
 │   ├── icons/
 │   └── images/
+├── scripts/                  # prerender.js, imagenes.py, fuentes.py, og-image.html
 └── [config files]
 ```
 
@@ -68,15 +77,16 @@ blank-studio/
 
 | Route | Component | Description |
 |-------|-----------|-------------|
-| `/` | `Intro.jsx` | Animated brand landing page |
-| `/app` | `Layout.jsx` | Main SPA with all sections |
+| `/` | `Layout.jsx` | Main page with all sections (no intro screen) |
+| `/app` | redirect | Old address: goes to `/` (only in `vercel.json`) |
 | `/tienda` | `Tienda.jsx` | Product catalog with masonry grid |
 | `*` | `NotFound.jsx` | 404 handler |
 
-**Navigation within `/app`:** Uses hash-based anchors:
+**Navigation within `/`:** Uses hash-based anchors:
 - `#home-section`
 - `#about-section`
-- `#services-section`
+- `#soluciones-section`
+- `#clientes-section`
 - `#portfolio-section`
 - `#contact-section`
 
@@ -109,49 +119,52 @@ borderGray: '#CBD5E0'  // Lines, separators
 
 ## Key Components
 
-### BallCursor
-Custom animated cursor that follows the mouse.
-- Uses `forwardRef` for external positioning control
-- Accepts `positionInitialCursor` prop for initial coordinates
-- Color: Light Blue (`#4A90E2`)
+### MaquetaSede
+Home image: two Blender renders of the same office (off without cable / on). `sede-tiempos.webp` stores the cable distance from the rack in gray, so each device lights up when its cable arrives (canvas mask).
+- Images in `public/images/inicio/`; source in `08-marketing/maqueta-sede/` (main repo)
+- If the model, a cable or the camera changes, regenerate all three images; speed is `RECORRIDO` in the component
+- With reduced motion, or if an image fails, it shows the final state
+- Text never waits for the animation; it is off with reduced motion
 
-### InkButton
-Button with GSAP Physics2D ink splash effect.
-- Border/text: Dark Blue
-- Ink particles: Red (`#DC3545`)
-- Requires `ballCursorRef` prop for cursor integration
+### Soluciones + CableSolucion
+Dark wall lit by the active photo: a blurred 48 px copy (`*-luz.webp`) tints the background, the photo continues as a mirrored reflection under a glass text panel (so the panel never cuts the photo), and a red cable links the active word to a socket on the photo edge.
+- On change, the cable tip jumps to the new word (GSAP) and the new photo is revealed from the socket (`clip-path`)
+- Each photo in `public/images/soluciones/` needs its `-luz.webp` version
+- The cable never runs behind or over the words (the owner asked to remove strikethrough-like lines)
+
+### Clientes + MapaTolima
+Real relief of Tolima (`public/images/clientes/tolima-*.webp`) with the municipalities where Ingecotol has worked drawn on top in SVG (`src/data/mapaTolima.js`, generated). They light up once, from Ibagué outwards, when the map is in view; pointing at a school or a municipality highlights both in red.
+- Source and steps in `08-marketing/mapa-tolima/` (main repo). Keep the map credit line (CC BY 4.0)
+- New municipality: add it in `componer.py`, regenerate, and place its label in `rotulos` (MapaTolima.jsx)
+- The map is `aria-hidden`: everything it says is also in the list
+
+### About (Nosotros)
+One large centered title and the NIT in the bottom right corner, nothing else (owner's decision: no figures, photo, partner names or extra text).
 
 ### Header
 Fixed navigation with collapsible mobile menu.
 - Background: Dark Blue (`#0A2342`)
-- Animated menu with GSAP
+- Entrance and menu animated with CSS (GSAP would flash, because the HTML is already painted); the closed menu is `inert`
 
 ### Layout
 Main app wrapper with:
 - ReactLenis smooth scrolling (synced with GSAP ticker)
 - Footer with copyright
-- BallCursor component
 
 ## Animation System
 
-All GSAP code must be wrapped in `useGSAP` hook:
+**Scroll:** use `src/hooks/useAlBajar.js`, never a loose `ScrollTrigger`. It skips everything with reduced motion; `useMedidasAlBajar` (in Layout) syncs Lenis and re-measures when the page height changes.
+- Text and cards: `aparecer(selector)`, a short entrance that plays once. Do not tie opacity of text to the scroll (it stays half-visible if the person stops)
+- Scrubbed to the scroll, only two: the cable in Soluciones and the two lines of the title in Nosotros
+
+Other GSAP code must be wrapped in `useGSAP` hook:
 
 ```jsx
 import { useGSAP } from "@gsap/react";
 
 useGSAP(() => {
   gsap.from(".element", { /* ... */ });
-}, { dependencies: [fontsLoaded] });
-```
-
-**Critical:** Wait for fonts before animating text:
-```jsx
-const fontsLoaded = useFontLoading();
-
-useGSAP(() => {
-  if (!fontsLoaded) return;
-  // Animate text here
-}, { dependencies: [fontsLoaded] });
+}, []);
 ```
 
 ## Tienda (Product Catalog)
@@ -169,36 +182,42 @@ Masonry grid layout using CSS `column-count`:
 }
 ```
 
-**Product sizes:** `normal`, `tall`, `wide`, `large`
-**Categories:** Redes, Seguridad, Cableado, Infraestructura, Energia, Almacenamiento, Herramientas
+**Categories:** Wearables, Audio, Cables, Accesorios, Impresión
+**Product images:** names from `src/data/imagenes.json` (e.g. `tienda/xt88/1`), not paths
+**Windows (product, cart):** use `src/hooks/useVentana.js` (focus goes in, Tab stays inside, Escape closes, focus returns)
+
+## Images
+
+Always `<Imagen nombre="carpeta/archivo" sizes="..." />` (`src/components/common/Imagen.jsx`), never a loose `<img>` with the original: it serves the size each screen needs and reserves the space.
+- New photo: put the original in `public/images/`, run `scripts/imagenes.py`, use its name. Output goes to `public/images/web/`
+- `loading="lazy"` everywhere except the first image of the page, which takes `fetchPriority="high"`
+- The browser keeps images for 30 days: if a photo changes, give it a **new file name**
 
 ## Fonts
 
-- **Oswald** (Variable, 200-700): Titles, headings
-- **Lato** (Multiple weights): Body text
+- **Oswald** (variable, 200-700): titles. **Lato** (400 and 700 only): body text
+- WOFF2 with the Latin alphabet, in `public/fonts/*.woff2`, preloaded in `index.html`. Another weight or alphabet: add it in `scripts/fuentes.py`
 
-Fonts are preloaded in `index.html` and checked via `useFontLoading` hook.
+## HTML, SEO and deployment
 
-## Deployment
-
-Configured for Vercel with SPA rewrites in `vercel.json`:
-```json
-{
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}
-```
+- `vite build` writes each page as finished HTML (`scripts/prerender.js`): `index.html`, `tienda.html`, `404.html`. New page: add it to `rutas.jsx`, `PAGINAS` and `sitemap.xml`
+- The first render must be the same on server and browser: no `window`, `matchMedia`, dates or `localStorage` outside effects
+- Never `await` at the top level of `main.jsx`: the pages import from it and the site would look fine but not respond. After touching routes or `main.jsx`, check that buttons work in the **built** version
+- Title, description and canonical: `<SEO>` in each page. What is shared by all (share image, structured data) is in `index.html`
+- Structured data: only what is on the page or in the Cámara de Comercio. TODO: `streetAddress`
+- `vercel.json`: clean URLs, cache headers and a real 404. Do not bring back the rewrite of everything to `index.html`
 
 ## Important Patterns
 
-1. **Component refs:** Interactive components accept `ballCursorRef` for cursor integration
-2. **Section IDs:** All sections use `id="{name}-section"` pattern for anchor navigation
-3. **Scroll sync:** Lenis smooth scrolling is synced with GSAP ticker in Layout.jsx
-4. **State management:** Local state only (useState, useRef), no global state library
+1. **Section IDs:** All sections use `id="{name}-section"` pattern for anchor navigation
+2. **Scroll sync:** Lenis smooth scrolling is synced with GSAP ticker in Layout.jsx
+3. **State management:** Local state only (useState, useRef), no global state library
 
 ## Accessibility
 
-All color combinations meet WCAG 2.1 AA standards:
-- Dark Blue on White: 15.8:1 (AAA)
-- Medium Blue on White: 4.7:1 (AA)
-- Red on White: 4.5:1 (AA)
-- Text Gray on White: 8.6:1 (AAA)
+Target WCAG 2.2 AA, checked with axe in every state (last: 2026-12-20, 0 failures).
+- `#DC3545` only on white or as a background; on `#E8EEF2` use `#C22A39`, on dark `#FF8E99`
+- `#4A90E2` is never small text: on light use `#2f5597`, on dark `#8FAEDD`
+- Touch targets of at least 24 px, even when the dot is smaller
+- Carousels that advance alone use `useCarrusel` + `BotonPausa`
+- Dark areas with buttons carry the class `foco-claro` so the keyboard focus is visible

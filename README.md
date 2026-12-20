@@ -41,8 +41,8 @@ src/
 
 ## Rutas
 
-- `/` - Pagina de bienvenida
-- `/app` - Aplicacion principal con todas las secciones
+- `/` - Pagina principal con todas las secciones, sin pantalla de entrada
+- `/app` - Dirección anterior: lleva a `/`
 - `/tienda` - Catalogo de productos
 
 ## Deployment
