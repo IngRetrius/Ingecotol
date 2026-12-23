@@ -65,7 +65,7 @@ export default function Soluciones() {
       </div>
 
       <div className="soluciones-lista">
-        <h2 id="soluciones-titulo">Soluciones</h2>
+        <h2 id="soluciones-titulo">Soluciones:</h2>
         <div role="tablist" aria-orientation="vertical" aria-labelledby="soluciones-titulo" onKeyDown={alTeclear}>
           {soluciones.map((solucion, indice) => (
             <button
