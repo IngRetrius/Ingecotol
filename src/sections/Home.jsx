@@ -17,6 +17,9 @@ export default function Home() {
             Agende su visita gratis en Ibagué
           </a>
           <a className="inicio-enlace" href="#soluciones-section">Ver soluciones</a>
+          <a className="inicio-enlace" href="/brochure/ingecotol-portafolio.pdf" download>
+            Descargar brochure (PDF)
+          </a>
         </div>
       </div>
       <MaquetaSede />

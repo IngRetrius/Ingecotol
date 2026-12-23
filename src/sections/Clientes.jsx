@@ -14,8 +14,8 @@ export default function Clientes() {
     <section id="clientes-section" className="clientes" aria-labelledby="clientes-titulo">
       <div className="clientes-cuadro">
         <div className="clientes-texto">
-          <h2 id="clientes-titulo">{colegios.length} colegios del Tolima ya nos contrataron</h2>
-          <p>Trabajos desde 2012 en Ibagué y otros siete municipios.</p>
+          <h2 id="clientes-titulo">+{colegios.length} colegios del Tolima ya nos contrataron</h2>
+          <p>Trabajos en Ibagué desde 2009 y en otros siete municipios.</p>
         </div>
 
         <MapaTolima activo={activo} alActivar={setActivo} />

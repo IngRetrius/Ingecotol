@@ -637,8 +637,9 @@ html {
   color: #C9DAF4;
 }
 
+/* La seleccionada toma el rojo del título y del cable que la conecta a la foto. */
 .soluciones-lista [role="tab"][aria-selected="true"] {
-  color: #fff;
+  color: #F04A5B;
   transform: translateX(0.35em);
 }
 

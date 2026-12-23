@@ -5,7 +5,7 @@ export const WHATSAPP_VENTAS = "573126668483";
 export const soluciones = [
   {
     id: "educativas",
-    nombre: "educativas",
+    nombre: "Educativas",
     titulo: "Soluciones educativas",
     texto: "Equipamos colegios. Instalamos, dejamos todo funcionando y entregamos con acta.",
     incluye: [
@@ -22,7 +22,7 @@ export const soluciones = [
   },
   {
     id: "corporativas",
-    nombre: "corporativas",
+    nombre: "Corporativas",
     titulo: "Soluciones corporativas",
     texto: "La red, los servidores y los equipos de su empresa, configurados y con soporte.",
     incluye: [
@@ -39,7 +39,7 @@ export const soluciones = [
   },
   {
     id: "gobierno",
-    nombre: "para gobierno",
+    nombre: "Para gobierno",
     titulo: "Soluciones para gobierno",
     texto: "Tecnología para entidades públicas, con cotización, factura electrónica y acta de entrega.",
     incluye: [
@@ -56,7 +56,7 @@ export const soluciones = [
   },
   {
     id: "software",
-    nombre: "de software",
+    nombre: "De Software",
     titulo: "Soluciones de software",
     texto: "Programas hechos para su forma de trabajar, con las licencias y los servidores que necesitan.",
     incluye: [
