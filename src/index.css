@@ -469,8 +469,9 @@ html {
 }
 
 /* === SOLUCIONES (sección de pantalla completa) === */
-/* Un cuarto oscuro: la foto es la única luz y tiñe la pared; el cable rojo la enciende. */
+/* Un cuarto oscuro: la foto es la única luz y tiñe la pared; el cable de red la enciende. */
 .soluciones {
+  --toma-x: 89%;
   --toma-y: 2.5rem;
   position: relative;
   isolation: isolate;
@@ -554,12 +555,12 @@ html {
 
 .soluciones-fotos img[data-estado="activa"] {
   z-index: 1;
-  animation: soluciones-encender 0.7s cubic-bezier(0.3, 0, 0.2, 1) 0.15s backwards;
+  animation: soluciones-encender 0.7s cubic-bezier(0.3, 0, 0.2, 1) backwards; /* empieza cuando el cable se enchufa */
 }
 
 @keyframes soluciones-encender {
-  from { clip-path: circle(0 at var(--toma-x, 80%) var(--toma-y)); filter: brightness(1.8); }
-  to { clip-path: circle(150% at var(--toma-x, 80%) var(--toma-y)); filter: none; }
+  from { clip-path: circle(0 at var(--toma-x) var(--toma-y)); filter: brightness(1.8); }
+  to { clip-path: circle(150% at var(--toma-x) var(--toma-y)); filter: none; }
 }
 
 /* Toma de red: placa blanca montada en el borde de la foto. */
@@ -571,7 +572,7 @@ html {
   align-self: start;
   width: 2rem;
   height: 2rem;
-  margin-right: 13%;
+  margin-right: 6%; /* bien a la derecha: el cable necesita espacio para doblar junto a la palabra más ancha */
   translate: 0 -50%;
   border-radius: 4px;
   background: linear-gradient(160deg, #fff, #cfd9e8);
@@ -598,14 +599,23 @@ html {
   pointer-events: none;
 }
 
-.soluciones-cable-sombra { stroke: rgb(3 12 26 / 0.45); stroke-width: 9; translate: 3px 9px; filter: blur(4px); }
-.soluciones-cable-borde { stroke: #A02128; stroke-width: 8; }
-.soluciones-cable-cuerpo { stroke: #DC3545; stroke-width: 6; }
-.soluciones-cable-brillo { stroke: #ff8e99; stroke-width: 1.5; translate: -0.5px -1.5px; opacity: 0.85; }
+/* Cable blanco con volumen: borde frío, cuerpo claro, sombra propia abajo a la derecha y brillo arriba a la izquierda.
+   La sombra sobre la pared son dos trazos translúcidos (sin filtros: se redibuja en cada cuadro al bajar). */
+.soluciones-cable-sombra-amplia { stroke: rgb(3 12 26 / 0.16); stroke-width: 15; }
+.soluciones-cable-sombra { stroke: rgb(3 12 26 / 0.3); stroke-width: 8; }
+.soluciones-cable-borde { stroke: #6F84A2; stroke-width: 8; }
+.soluciones-cable-cuerpo { stroke: #EEF2F8; stroke-width: 6.4; }
+.soluciones-cable-sombreado { stroke: #B7C4D6; stroke-width: 2.2; }
+.soluciones-cable-brillo { stroke: #fff; stroke-width: 1.4; }
 
-.soluciones-conector { stroke-linecap: butt; stroke-width: 12; }
-.soluciones-conector-cuerpo { stroke: #C22C3B; filter: drop-shadow(0 4px 3px rgb(3 12 26 / 0.45)); }
-.soluciones-conector-estrias { stroke: #8E1B25; stroke-dasharray: 1.5 3; }
+/* Conector RJ45 rojo en cada punta, el rojo de la palabra elegida: funda con estrías, cuerpo, traba y contactos. */
+.soluciones-conector-sombra { fill: rgb(3 12 26 / 0.35); }
+.soluciones-conector-funda { fill: #DC3545; stroke: #7E1820; stroke-width: 0.8; stroke-linejoin: round; }
+.soluciones-conector-estrias { stroke: #A82230; stroke-width: 0.9; }
+.soluciones-conector-cuerpo { fill: #F05666; stroke: #7E1820; stroke-width: 0.8; }
+.soluciones-conector-traba { fill: #C92B3A; }
+.soluciones-conector-contactos { stroke: #6A1219; stroke-width: 0.9; }
+.soluciones-conector-brillo { stroke: #FFC2C8; stroke-width: 0.9; stroke-linecap: round; }
 
 .soluciones-lista {
   padding: 1.75rem 1.25rem 2.25rem;
@@ -637,7 +647,7 @@ html {
   color: #C9DAF4;
 }
 
-/* La seleccionada toma el rojo del título y del cable que la conecta a la foto. */
+/* La seleccionada toma el rojo del título; el cable la conecta a la foto. */
 .soluciones-lista [role="tab"][aria-selected="true"] {
   color: #F04A5B;
   transform: translateX(0.35em);
@@ -752,7 +762,8 @@ html {
     width: 2.5rem;
     height: 2.5rem;
     margin: 0;
-    translate: -50% -50%;
+    /* Un poco hacia la pared: el cable sube por la pared junto a la foto y no pasa sobre el texto del panel. */
+    translate: calc(-50% - 12px) -50%;
   }
 
   .soluciones-toma::before {

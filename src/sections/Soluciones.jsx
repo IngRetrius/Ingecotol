@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import CableSolucion from "../components/common/CableSolucion"
 import Imagen from "../components/common/Imagen"
@@ -15,12 +15,15 @@ const enlaceWhatsApp = (titulo) =>
   `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(`Hola, quiero cotizar ${titulo.toLowerCase()}.`)}`
 
 export default function Soluciones() {
-  // La anterior se queda debajo mientras la nueva se enciende.
-  const [{ activa, anterior }, setEstado] = useState({ activa: 0, anterior: null })
-  const setActiva = (indice) => setEstado((previo) => (previo.activa === indice ? previo : { activa: indice, anterior: previo.activa }))
+  // La solución elegida cambia el texto enseguida; la foto cambia cuando el cable llega a la palabra (CableSolucion avisa).
+  // La foto anterior se queda debajo mientras la nueva se enciende.
+  const [activa, setActiva] = useState(0)
+  const [foto, setFoto] = useState({ actual: 0, anterior: null })
+  const conectar = useCallback((indice) => setFoto((previo) => (previo.actual === indice ? previo : { actual: indice, anterior: previo.actual })), [])
   const seccionRef = useRef(null)
   const pestanas = useRef([])
   const espera = useRef(null)
+  const pendiente = useRef(null) // la solución a la que va a cambiar cuando pase la espera
   const cable = useRef({ avance: 1, dibujar: null }) // avance 0: apenas asoma; 1: conectado
 
   useEffect(() => () => clearTimeout(espera.current), [])
@@ -35,10 +38,23 @@ export default function Soluciones() {
       .from(".soluciones-fotos, .soluciones-luz, .soluciones-reflejo", { opacity: 0.25, duration: 0.25 }, 1)
   })
 
-  const alEntrar = (evento, indice) => {
-    if (evento.pointerType !== "mouse") return
+  const cancelarEspera = () => {
     clearTimeout(espera.current)
-    espera.current = setTimeout(() => setActiva(indice), ESPERA_PUNTERO)
+    pendiente.current = null
+  }
+
+  // Con mouse, pasar el puntero por una solución la elige; en el teléfono solo se cambia tocando.
+  // Cuenta solo si el puntero de verdad se movió: al desplazar la página con el puntero quieto, las palabras
+  // pasan por debajo y el navegador avisa como si hubiera entrado en ellas (cambiaba de solución al bajar).
+  const alMover = (evento, indice) => {
+    if (evento.pointerType !== "mouse" || (evento.movementX === 0 && evento.movementY === 0)) return
+    if (pendiente.current === indice) return
+    cancelarEspera()
+    pendiente.current = indice
+    espera.current = setTimeout(() => {
+      pendiente.current = null
+      setActiva(indice)
+    }, ESPERA_PUNTERO)
   }
 
   const alTeclear = (evento) => {
@@ -51,7 +67,7 @@ export default function Soluciones() {
     }[evento.key]
     if (destino === undefined) return
     evento.preventDefault()
-    clearTimeout(espera.current)
+    cancelarEspera()
     setActiva(destino)
     pestanas.current[destino]?.focus({ preventScroll: true })
   }
@@ -60,7 +76,7 @@ export default function Soluciones() {
     <section ref={seccionRef} id="soluciones-section" className="soluciones" aria-labelledby="soluciones-titulo">
       <div className="soluciones-luz" aria-hidden="true">
         {soluciones.map((solucion, indice) => (
-          <img key={solucion.id} src={`/images/${solucion.foto}-luz.webp`} width="48" height="32" loading="lazy" alt="" data-activa={indice === activa} />
+          <img key={solucion.id} src={`/images/${solucion.foto}-luz.webp`} width="48" height="32" loading="lazy" alt="" data-activa={indice === foto.actual} />
         ))}
       </div>
 
@@ -77,9 +93,9 @@ export default function Soluciones() {
               aria-controls={`panel-${solucion.id}`}
               aria-selected={indice === activa}
               tabIndex={indice === activa ? 0 : -1}
-              onClick={() => { clearTimeout(espera.current); setActiva(indice) }}
-              onPointerEnter={(evento) => alEntrar(evento, indice)}
-              onPointerLeave={() => clearTimeout(espera.current)}
+              onClick={() => { cancelarEspera(); setActiva(indice) }}
+              onPointerMove={(evento) => alMover(evento, indice)}
+              onPointerLeave={cancelarEspera}
             >
               {solucion.nombre}
             </button>
@@ -93,9 +109,9 @@ export default function Soluciones() {
             key={solucion.id}
             nombre={solucion.foto}
             sizes={ANCHO_FOTO}
-            alt={indice === activa ? solucion.alt : ""}
-            aria-hidden={indice !== activa}
-            data-estado={indice === activa ? "activa" : indice === anterior ? "anterior" : undefined}
+            alt={indice === foto.actual ? solucion.alt : ""}
+            aria-hidden={indice !== foto.actual}
+            data-estado={indice === foto.actual ? "activa" : indice === foto.anterior ? "anterior" : undefined}
             style={{ objectPosition: solucion.posicion }}
             loading="lazy"
           />
@@ -105,7 +121,7 @@ export default function Soluciones() {
 
       <div className="soluciones-reflejo" aria-hidden="true">
         {soluciones.map((solucion, indice) => (
-          <Imagen key={solucion.id} nombre={solucion.foto} sizes={ANCHO_FOTO} alt="" data-activa={indice === activa} loading="lazy" style={{ objectPosition: `${solucion.posicion.split(" ")[0]} 100%` }} />
+          <Imagen key={solucion.id} nombre={solucion.foto} sizes={ANCHO_FOTO} alt="" data-activa={indice === foto.actual} loading="lazy" style={{ objectPosition: `${solucion.posicion.split(" ")[0]} 100%` }} />
         ))}
       </div>
 
@@ -128,7 +144,7 @@ export default function Soluciones() {
           </div>
         ))}
       </div>
-      <CableSolucion seccionRef={seccionRef} activa={activa} cable={cable} />
+      <CableSolucion seccionRef={seccionRef} activa={activa} cable={cable} alConectar={conectar} />
     </section>
   )
 }

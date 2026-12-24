@@ -127,10 +127,15 @@ Home image: two Blender renders of the same office (off without cable / on). `se
 - Text never waits for the animation; it is off with reduced motion
 
 ### Soluciones + CableSolucion
-Dark wall lit by the active photo: a blurred 48 px copy (`*-luz.webp`) tints the background, the photo continues as a mirrored reflection under a glass text panel (so the panel never cuts the photo), and a red cable links the active word to a socket on the photo edge.
-- On change, the cable tip jumps to the new word (GSAP) and the new photo is revealed from the socket (`clip-path`)
+Dark wall lit by the active photo: a blurred 48 px copy (`*-luz.webp`) tints the background, the photo continues as a mirrored reflection under a glass text panel (so the panel never cuts the photo), and one white network cable with red RJ45 plugs (owner's choice, 2026-12-23) links the active word to a socket on the photo edge.
+- One single cable (owner's request): on change, the socket end stays plugged in and the word plug unplugs, travels up or down beside the list and plugs into the new word, in one GSAP motion (`viajar`). The path is planned before leaving, as one outward curve: the outer envelope of the corners of every word band it crosses (real text height: Oswald descenders go past the button box), rounded, and walked by distance along the curve, not by height. Following each word's outline made steps (De Software ↔ Educativas jumped sideways 40 px in 3 frames, 2026-12-23). It leaves straight towards the new word (the released word moves away by itself as it loses its indent) and arrives sideways to plug in. Passing words are cleared by `SACA`, less when the cable would not have room to bend before the socket (1024). Beside the panel text the cable may not bulge to the right. Changing again mid-trip continues from where it is
+- Choosing a solution: click, tap or arrow keys; with a mouse, also hovering a word for 90 ms (`ESPERA_PUNTERO`). Hover only counts when the mouse really moves (`movementX/Y`, on `pointermove`): scrolling with the pointer still passes the words under it and the browser reports it as entering them, which changed the solution while scrolling (owner's request 2026-12-23: on the phone it only changes with a tap)
+- The text changes at once; the photo changes when the plug plugs into the new word (`alConectar` → `foto` in Soluciones, owner's request 2026-12-23) and is revealed from the socket (`clip-path`)
+- `ResizeObserver` also fires when it starts observing: the component ignores calls without a real size change, otherwise they cut the trip before its first frame and the plug jumps
+- Route (`camino` in the component): out of the word plug horizontally; if the socket is almost level it arrives from the side (S curve), otherwise it bends and arrives vertically, like a cable hanging from a wall outlet. Never tighter than `RADIO_MIN`: with no room it bulges slightly over the photo instead of kinking
+- The desktop socket sits 12 px towards the wall so the cable climbs beside the photo and never over the panel text; the phone socket is far right so the cable has room to bend
 - Each photo in `public/images/soluciones/` needs its `-luz.webp` version
-- The cable never runs behind or over the words (the owner asked to remove strikethrough-like lines)
+- The cable never runs behind or over the words (the owner asked to remove strikethrough-like lines). After changing fonts, sizes or the socket, check every tab at 1024x768, 1280x720 and 1366x768 (the narrowest gaps)
 
 ### Clientes + MapaTolima
 Real relief of Tolima (`public/images/clientes/tolima-*.webp`) with the municipalities where Ingecotol has worked drawn on top in SVG (`src/data/mapaTolima.js`, generated). They light up once, from Ibagué outwards, when the map is in view; pointing at a school or a municipality highlights both in red.
@@ -207,7 +212,7 @@ Always `<Imagen nombre="carpeta/archivo" sizes="..." />` (`src/components/common
 - The first render must be the same on server and browser: no `window`, `matchMedia`, dates or `localStorage` outside effects
 - Never `await` at the top level of `main.jsx`: the pages import from it and the site would look fine but not respond. After touching routes or `main.jsx`, check that buttons work in the **built** version
 - Title, description and canonical: `<SEO>` in each page. What is shared by all (share image, structured data) is in `index.html`
-- Structured data: only what is on the page or in the Cámara de Comercio. TODO: `streetAddress`
+- Structured data: only what is on the page or in the Cámara de Comercio. No street address (owner's decision)
 - `vercel.json`: clean URLs, cache headers and a real 404. Do not bring back the rewrite of everything to `index.html`
 
 ## Important Patterns
