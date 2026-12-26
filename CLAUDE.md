@@ -135,6 +135,7 @@ Dark wall lit by the active photo: a blurred 48 px copy (`*-luz.webp`) tints the
 - Route (`camino` in the component): out of the word plug horizontally; if the socket is almost level it arrives from the side (S curve), otherwise it bends and arrives vertically, like a cable hanging from a wall outlet. Never tighter than `RADIO_MIN`: with no room it bulges slightly over the photo instead of kinking
 - The desktop socket sits 12 px towards the wall so the cable climbs beside the photo and never over the panel text; the phone socket is far right so the cable has room to bend
 - Each photo in `public/images/soluciones/` needs its `-luz.webp` version
+- Only the visible photo is downloaded at first; the other three when the section enters the screen (`cerca`). `loading="lazy"` alone does not do it: stacked hidden images count as visible
 - The cable never runs behind or over the words (the owner asked to remove strikethrough-like lines). After changing fonts, sizes or the socket, check every tab at 1024x768, 1280x720 and 1366x768 (the narrowest gaps)
 
 ### Clientes + MapaTolima
@@ -205,6 +206,7 @@ Always `<Imagen nombre="carpeta/archivo" sizes="..." />` (`src/components/common
 
 - **Oswald** (variable, 200-700): titles. **Lato** (400 and 700 only): body text
 - WOFF2 with the Latin alphabet, in `public/fonts/*.woff2`, preloaded in `index.html`. Another weight or alphabet: add it in `scripts/fuentes.py`
+- While they load, `Oswald reemplazo` and `Lato reemplazo` (`src/index.css`) show Arial or Roboto at the same width and height, so the home title and buttons do not jump (2026-12-26). Always use `var(--font-family-oswald)` / `var(--font-family-lato)`, never the font name alone. If a font or the home text changes, check with slow fonts that the lines break the same, above all at 384-393 px
 
 ## HTML, SEO and deployment
 

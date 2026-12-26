@@ -22,10 +22,55 @@
   font-display: swap;
 }
 
+/* Letras de reemplazo mientras llegan Oswald y Lato: Arial (o Roboto en Android) con su mismo ancho y alto.
+   Así el título no cambia de líneas ni mueve el botón y la maqueta al cargar.
+   Si cambia una fuente: size-adjust = ancho de la nuestra / ancho de Arial, con los textos del sitio;
+   ascent y descent = los de la nuestra / size-adjust. */
+@font-face {
+  font-family: 'Oswald reemplazo';
+  src: local('Arial'), local('Roboto'), local('Roboto-Regular');
+  font-weight: 400;
+  size-adjust: 80%;
+  ascent-override: 149%;
+  descent-override: 36.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Oswald reemplazo';
+  src: local('Arial'), local('Roboto'), local('Roboto-Regular');
+  font-weight: 500;
+  size-adjust: 85.4%;
+  ascent-override: 139.7%;
+  descent-override: 33.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Lato reemplazo';
+  src: local('Arial'), local('Roboto'), local('Roboto-Regular');
+  font-weight: 400;
+  size-adjust: 96%;
+  ascent-override: 102.8%;
+  descent-override: 22.2%;
+  line-gap-override: 0%;
+}
+
+/* La negrita de Lato es más ancha: con el ajuste de la normal, los enlaces del inicio cabían en una línea y luego no. */
+@font-face {
+  font-family: 'Lato reemplazo';
+  src: local('Arial'), local('Roboto'), local('Roboto-Regular');
+  font-weight: 700;
+  size-adjust: 99%;
+  ascent-override: 99.7%;
+  descent-override: 21.5%;
+  line-gap-override: 0%;
+}
+
 /* Tailwind Theme Configuration */
 @theme {
-  --font-family-oswald: 'Oswald', ui-sans-serif, system-ui, sans-serif;
-  --font-family-lato: 'Lato', ui-sans-serif, system-ui, sans-serif;
+  --font-family-oswald: 'Oswald', 'Oswald reemplazo', ui-sans-serif, system-ui, sans-serif;
+  --font-family-lato: 'Lato', 'Lato reemplazo', ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
@@ -189,7 +234,7 @@ html {
   font-weight: 700;
   text-shadow: 0 2px 8px rgba(0,0,0,0.5);
   margin: 0 0 0.5rem 0;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
 }
 
 .masonry-category {
@@ -205,7 +250,7 @@ html {
   color: #8FAEDD;
   font-size: 1.25rem;
   font-weight: 700;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
 }
 
 /* === CATEGORY BADGE (visible siempre) === */
@@ -268,7 +313,7 @@ html {
   padding: 8px 16px;
   z-index: 110;
   text-decoration: none;
-  font-family: 'Lato', sans-serif;
+  font-family: var(--font-family-lato);
 }
 
 .skip-link:focus {
@@ -347,7 +392,7 @@ html {
 }
 
 .inicio h1 {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-weight: 500;
   font-size: min(14.5vw, 5.5rem);
   line-height: 1.06;
@@ -619,7 +664,7 @@ html {
 
 .soluciones-lista {
   padding: 1.75rem 1.25rem 2.25rem;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-size: min(12.5vw, 7svh);
   line-height: 1.12;
 }
@@ -839,7 +884,7 @@ html {
 }
 
 .clientes h2 {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-weight: 500;
   font-size: min(11.5vw, 4.5rem);
   line-height: 1.06;
@@ -914,7 +959,7 @@ html {
   position: absolute;
   padding: 0.3rem 0.35rem;
   transform: translateY(-50%);
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-size: 1rem;
   line-height: 1;
   white-space: nowrap;
@@ -953,7 +998,7 @@ html {
   align-items: center;
   gap: 0.75rem;
   padding: 0.3rem 0;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-size: 1.0625rem;
   line-height: 1.25;
   color: #0A2342;
@@ -972,14 +1017,14 @@ html {
 
 .clientes li small {
   display: block;
-  font-family: 'Lato', sans-serif;
+  font-family: var(--font-family-lato);
   font-size: 0.9375rem;
   color: #4A5568;
 }
 
 .clientes-empresas {
   margin-top: 2.25rem;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-size: 1.75rem;
   line-height: 1.2;
   text-wrap: balance;
@@ -1088,7 +1133,7 @@ html {
 }
 
 .nosotros h2 {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-weight: 500;
   font-size: min(11.5vw, 4.75rem);
   line-height: 1.12;
@@ -1157,7 +1202,7 @@ html {
 }
 
 .club h2 {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-family-oswald);
   font-weight: 500;
   font-size: 1.75rem;
   line-height: 1.15;

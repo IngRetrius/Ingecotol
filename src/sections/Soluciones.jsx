@@ -20,6 +20,10 @@ export default function Soluciones() {
   const [activa, setActiva] = useState(0)
   const [foto, setFoto] = useState({ actual: 0, anterior: null })
   const conectar = useCallback((indice) => setFoto((previo) => (previo.actual === indice ? previo : { actual: indice, anterior: previo.actual })), [])
+  // Al abrir la página solo se baja la foto que se ve; las otras, cuando la sección entra en pantalla,
+  // para que estén listas antes de que el cable llegue a su palabra.
+  const [cerca, setCerca] = useState(false)
+  const seBaja = (indice) => cerca || indice === foto.actual || indice === foto.anterior
   const seccionRef = useRef(null)
   const pestanas = useRef([])
   const espera = useRef(null)
@@ -27,6 +31,16 @@ export default function Soluciones() {
   const cable = useRef({ avance: 1, dibujar: null }) // avance 0: apenas asoma; 1: conectado
 
   useEffect(() => () => clearTimeout(espera.current), [])
+
+  useEffect(() => {
+    const observador = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return
+      setCerca(true)
+      observador.disconnect()
+    }, { rootMargin: "0px 0px -15% 0px" }) // el borde que asoma debajo del inicio todavía no cuenta
+    observador.observe(seccionRef.current)
+    return () => observador.disconnect()
+  }, [])
 
   // Al llegar, la punta del cable recorre el camino hasta la toma; cuando conecta, se enciende la foto.
   useAlBajar(seccionRef, ({ pc }) => {
@@ -104,7 +118,7 @@ export default function Soluciones() {
       </div>
 
       <div className="soluciones-fotos">
-        {soluciones.map((solucion, indice) => (
+        {soluciones.map((solucion, indice) => seBaja(indice) && (
           <Imagen
             key={solucion.id}
             nombre={solucion.foto}
@@ -120,7 +134,7 @@ export default function Soluciones() {
       <span className="soluciones-toma" aria-hidden="true" />
 
       <div className="soluciones-reflejo" aria-hidden="true">
-        {soluciones.map((solucion, indice) => (
+        {soluciones.map((solucion, indice) => seBaja(indice) && (
           <Imagen key={solucion.id} nombre={solucion.foto} sizes={ANCHO_FOTO} alt="" data-activa={indice === foto.actual} loading="lazy" style={{ objectPosition: `${solucion.posicion.split(" ")[0]} 100%` }} />
         ))}
       </div>
