@@ -47,7 +47,9 @@ blank-studio/
 │   │       ├── Header.jsx
 │   │       └── Layout.jsx
 │   ├── pages/
-│   │   ├── Tienda.jsx        # Product catalog (masonry grid)
+│   │   ├── Tienda.jsx        # Store entrance: choose between the two modes
+│   │   ├── Cotizar.jsx       # "Arma tu cotización": the whole catalog, no prices
+│   │   ├── ConPrecio.jsx     # "Arma con precios": the few products with a price
 │   │   └── NotFound.jsx      # 404 page
 │   ├── sections/             # Main app sections
 │   │   ├── Home.jsx
@@ -79,7 +81,9 @@ blank-studio/
 |-------|-----------|-------------|
 | `/` | `Layout.jsx` | Main page with all sections (no intro screen) |
 | `/app` | redirect | Old address: goes to `/` (only in `vercel.json`) |
-| `/tienda` | `Tienda.jsx` | Product catalog with masonry grid |
+| `/tienda` | `Tienda.jsx` | Entrance: two sheets of paper, one per mode |
+| `/tienda/cotizar` | `Cotizar.jsx` | "Arma tu cotización": search, categories, all products without prices |
+| `/tienda/con-precio` | `ConPrecio.jsx` | "Arma con precios": products with a price |
 | `*` | `NotFound.jsx` | 404 handler |
 
 **Navigation within `/`:** Uses hash-based anchors:
@@ -176,24 +180,26 @@ useGSAP(() => {
 }, []);
 ```
 
-## Tienda (Product Catalog)
+## Tienda
 
-Masonry grid layout using CSS `column-count`:
+One store with two modes and **a single sheet** (owner's request, 2026-12-26: two stores that work differently are not allowed). `/tienda` is the entrance; inside, the header switches modes without going back. Both modes share the frame (`src/components/tienda/Marco.jsx`), the card, the product window and the sheet (`src/components/cotizador/`), and all the styles (`src/pages/tienda.css`). Anything new goes in both.
+- **This repository is public**: never write supplier names, costs or how the catalog is made here
+- `src/data/catalogo.json`, `src/data/categorias.json` and `public/catalogo/` are generated: never edit by hand. Products with a price are edited in `src/data/conPrecio.js`
+- `src/lib/catalogo.js`: loads the catalog once, and the search (accents, typos, synonyms, part numbers). Words customers use that find nothing go in `FRASES` or `SINONIMOS`; what should come first, in `PREFERIDOS`
+- `src/lib/cotizacion.js`: the sheet (`localStorage`) and the WhatsApp message. Ids: a number is the catalog, `p…` has a price, `x…` was typed by the customer. What does not fit in the message travels in the `?lista=` link, so nothing is lost
+- The customer's name, school and city are never stored: they only go in the message
+- State lives in the URL (`c` category, `t` type, `m` brand, `q` search, `ver` product, `hoja` sheet on phones) so Back, reload and sharing work (`src/hooks/useEncima.js`)
+- Searching always covers the whole catalog: inside a category it would say something does not exist when it is in another one
+- WhatsApp opens through a real `<a>`: `window.open` gets blocked on phones
+- The page scrolls with `overflow-x: clip`, never `hidden`: it would stop the search bar and the sheet from staying in view
+- The wide categories (`ANCHAS` in Portada.jsx) only close the grid without gaps at positions 1, 6, 7 and 12
 
-```css
-.masonry-grid {
-  column-count: 3;
-  column-gap: 1rem;
-}
-
-.masonry-item {
-  break-inside: avoid; /* Critical for masonry */
-}
-```
-
-**Categories:** Wearables, Audio, Cables, Accesorios, Impresión
-**Product images:** names from `src/data/imagenes.json` (e.g. `tienda/xt88/1`), not paths
-**Windows (product, cart):** use `src/hooks/useVentana.js` (focus goes in, Tab stays inside, Escape closes, focus returns)
+**Motion**: every movement answers something the person did; nothing appears on scroll. With reduced motion, or without View Transitions, everything works the same and changes at once.
+- The chosen sheet at the entrance becomes the sheet being filled (`view-transition-name: hoja`); on phones it becomes the bottom bar
+- Each area is named after what it shows (`zona-…`): when the content changes, the old leaves before the new enters. A fixed name would show both texts on top of each other
+- The photo grows into the product window (`foto-producto`), and the category photo into its title (`foto-categoria`)
+- `src/lib/movimiento.js`: on adding, the photo flies to its row (or to the bar, whose number goes up when the photo arrives), and removed rows close
+- Check changes frame by frame (animations slowed to 5 %), not at normal speed
 
 ## Images
 
@@ -210,7 +216,7 @@ Always `<Imagen nombre="carpeta/archivo" sizes="..." />` (`src/components/common
 
 ## HTML, SEO and deployment
 
-- `vite build` writes each page as finished HTML (`scripts/prerender.js`): `index.html`, `tienda.html`, `404.html`. New page: add it to `rutas.jsx`, `PAGINAS` and `sitemap.xml`
+- `vite build` writes each page as finished HTML (`scripts/prerender.js`): `index.html`, `tienda.html`, `tienda/cotizar.html`, `tienda/con-precio.html`, `404.html`. New page: add it to `rutas.jsx`, `PAGINAS` and `sitemap.xml`
 - The first render must be the same on server and browser: no `window`, `matchMedia`, dates or `localStorage` outside effects
 - Never `await` at the top level of `main.jsx`: the pages import from it and the site would look fine but not respond. After touching routes or `main.jsx`, check that buttons work in the **built** version
 - Title, description and canonical: `<SEO>` in each page. What is shared by all (share image, structured data) is in `index.html`
@@ -224,6 +230,8 @@ Always `<Imagen nombre="carpeta/archivo" sizes="..." />` (`src/components/common
 3. **State management:** Local state only (useState, useRef), no global state library
 
 ## Accessibility
+
+**Windows (product, sheet):** use `src/hooks/useVentana.js` (focus goes in, Tab stays inside, Escape closes, focus returns)
 
 Target WCAG 2.2 AA, checked with axe in every state (last: 2026-12-20, 0 failures).
 - `#DC3545` only on white or as a background; on `#E8EEF2` use `#C22A39`, on dark `#FF8E99`

@@ -10,6 +10,7 @@
   "tienda/colmip81/5": {"ancho": 750, "alto": 750, "versiones": [[320, "/images/web/tienda/colmip81/5-320.webp"], [700, "/images/web/tienda/colmip81/5-700.webp"], [750, "/images/tienda/colmip81/5.webp"]]},
   "tienda/hdmi/1": {"ancho": 600, "alto": 600, "versiones": [[320, "/images/web/tienda/hdmi/1-320.webp"], [600, "/images/web/tienda/hdmi/1-600.webp"]]},
   "tienda/hdmi/2": {"ancho": 600, "alto": 600, "versiones": [[320, "/images/web/tienda/hdmi/2-320.webp"], [600, "/images/web/tienda/hdmi/2-600.webp"]]},
+  "tienda/hdmi/cable-1": {"ancho": 572, "alto": 572, "versiones": [[320, "/images/web/tienda/hdmi/cable-1-320.webp"], [572, "/images/web/tienda/hdmi/cable-1-572.webp"]]},
   "tienda/toner/cf258a-nochip": {"ancho": 1024, "alto": 650, "versiones": [[320, "/images/web/tienda/toner/cf258a-nochip-320.webp"], [700, "/images/web/tienda/toner/cf258a-nochip-700.webp"], [1024, "/images/web/tienda/toner/cf258a-nochip-1024.webp"]]},
   "tienda/toner/mlt-d11l-upgraded": {"ancho": 1019, "alto": 678, "versiones": [[320, "/images/web/tienda/toner/mlt-d11l-upgraded-320.webp"], [700, "/images/web/tienda/toner/mlt-d11l-upgraded-700.webp"], [1019, "/images/web/tienda/toner/mlt-d11l-upgraded-1019.webp"]]},
   "tienda/wallet/black-1": {"ancho": 1024, "alto": 1536, "versiones": [[320, "/images/web/tienda/wallet/black-1-320.webp"], [700, "/images/web/tienda/wallet/black-1-700.webp"], [1024, "/images/web/tienda/wallet/black-1-1024.webp"]]},

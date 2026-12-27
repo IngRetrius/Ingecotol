@@ -1,0 +1,2134 @@
+/* Tienda: la entrada (/tienda) y sus dos modos (/tienda/cotizar y /tienda/con-precio).
+   Una mesa gris clara; los productos, en una lámina blanca con renglones, y al lado la hoja que se va llenando.
+   El movimiento sigue siempre a la hoja o a la foto que la persona tocó; nada se mueve solo mientras se baja. */
+
+.cotiza {
+  --azul: #0A2342;
+  --medio: #2f5597;
+  --rojo: #DC3545;
+  --linea: #CBD5E0;
+  --mesa: #E8EEF2;
+  --texto: #4A5568;
+  --margen: 1rem;
+  --sale: cubic-bezier(0.23, 1, 0.32, 1);
+  --panel: cubic-bezier(0.32, 0.72, 0, 1);
+  min-height: 100vh;
+  background: var(--mesa);
+  color: var(--azul);
+  font-family: var(--font-family-lato);
+}
+
+.cotiza button,
+.cotiza select {
+  cursor: pointer;
+}
+
+.cotiza h1,
+.cotiza h2,
+.cotiza-titulo h1 {
+  font-family: var(--font-family-oswald);
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* ——— Encabezado y pie ——— */
+
+.tienda-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 4rem;
+  padding: 0 1rem 0 0.5rem;
+  background: #0A2342;
+  color: #fff;
+}
+
+.tienda-logo img {
+  height: 3.5rem;
+  width: auto;
+}
+
+.tienda-volver {
+  padding: 0.5rem 0;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-decoration-color: #8FAEDD;
+  text-underline-offset: 0.3em;
+}
+
+/* Los dos modos. La raya se desliza de uno a otro. */
+.tienda-modos {
+  display: flex;
+  align-self: stretch;
+}
+
+.tienda-modos a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0 1rem;
+  color: rgb(255 255 255 / 0.72);
+  font-family: var(--font-family-oswald);
+  font-size: 1.1875rem;
+  font-weight: 400;
+  transition: color 0.15s;
+}
+
+.tienda-modos a:hover,
+.tienda-modos a[aria-current] {
+  color: #fff;
+}
+
+.tienda-modos i {
+  position: absolute;
+  inset: auto 1rem 0;
+  height: 4px;
+  background: var(--rojo);
+  view-transition-name: modo;
+}
+
+@media (max-width: 699px) {
+  .tienda-encabezado:has(.tienda-modos) {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 0;
+    padding: 0;
+  }
+
+  .tienda-encabezado:has(.tienda-modos) .tienda-logo img {
+    height: 3rem;
+    margin-left: 0.5rem;
+  }
+
+  .tienda-modos {
+    width: 100%;
+    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+  }
+
+  .tienda-modos a {
+    flex: 1;
+    min-height: 2.75rem;
+    padding: 0;
+    font-size: 1.125rem;
+  }
+
+  .tienda-modos i {
+    inset-inline: 1rem;
+  }
+}
+
+.tienda-pie {
+  view-transition-name: pie;
+  padding: 2.25rem 1rem;
+  background: #0A2342;
+  color: rgb(255 255 255 / 0.85);
+  text-align: center;
+  font-size: 0.9375rem;
+}
+
+.tienda-pie a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tienda-pie p + p {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* Franja azul de borde a borde, aunque esté dentro de la columna de productos. */
+.cotiza-titulo,
+.cotiza-buscador {
+  background: var(--azul);
+  box-shadow: 0 0 0 100vmax var(--azul);
+  clip-path: inset(0 -100vmax);
+}
+
+.cotiza-titulo {
+  padding: 1.25rem 1rem 1rem;
+  color: #fff;
+}
+
+.cotiza-titulo h1 {
+  font-size: clamp(2rem, 8vw, 2.75rem);
+}
+
+.cotiza-titulo p {
+  max-width: 58ch;
+  margin-top: 0.5rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* Con resultados a la vista, el título ya se leyó: queda para los lectores de pantalla. */
+.cotiza-titulo[data-corto],
+html[data-llega="filtro"] .cotiza-titulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Mientras se lee la dirección (ver AVISO en scripts/prerender.js). */
+html[data-llega="filtro"] .cotiza-mesa {
+  visibility: hidden;
+}
+
+html[data-llega="lista"] .cotiza-mesa::before {
+  content: "Abriendo la lista…";
+}
+
+/* ——— Buscador: se queda arriba al bajar ——— */
+
+.cotiza-buscador {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 0.75rem 1rem 0.875rem;
+}
+
+.cotiza-buscador form {
+  position: relative;
+  max-width: 46rem;
+}
+
+.cotiza-buscador svg {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  width: 1.375rem;
+  translate: 0 -50%;
+  color: var(--texto);
+  pointer-events: none;
+}
+
+.cotiza-buscador input {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 3rem 0 2.875rem;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--azul);
+  font-size: 1.0625rem;
+}
+
+.cotiza-buscador input::placeholder {
+  color: #5A6678;
+  opacity: 1;
+}
+
+.cotiza-buscador input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.cotiza-buscador input:focus-visible {
+  outline: 3px solid #8FAEDD;
+  outline-offset: 0;
+}
+
+.cotiza-buscador button {
+  position: absolute;
+  right: 0.25rem;
+  top: 0.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--texto);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.cotiza-buscador.foco-claro button:focus-visible {
+  outline-color: var(--medio);
+}
+
+/* ——— La mesa ——— */
+
+.cotiza-mesa {
+  scroll-margin-top: 4.5rem;
+  padding: 1rem 0 6rem;
+}
+
+.cotiza-lado {
+  display: none;
+}
+
+.cotiza-mesa > section {
+  background: #fff;
+}
+
+.cotiza-recibida,
+html[data-llega="lista"] .cotiza-mesa::before {
+  display: block;
+  min-height: 4.5rem;
+  margin: 0 1rem 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--medio);
+  background: #fff;
+}
+
+.cotiza-pedir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0 var(--margen) 1rem;
+}
+
+.cotiza-vacio .cotiza-pedir {
+  padding: 0;
+}
+
+.cotiza-recibida button,
+.cotiza-cargando button,
+.cotiza-vacio > button:not(.cotiza-agregar),
+.hoja-deshacer button {
+  color: var(--medio);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Portada: categorías */
+
+.cotiza-categorias {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--linea);
+  border-block: 1px solid var(--linea);
+}
+
+.cotiza-categorias li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.875rem;
+  background: #fff;
+}
+
+.cotiza-categorias .cotiza-foto {
+  width: 100%;
+  max-width: 8.5rem;
+  margin: 0 auto 0.75rem;
+}
+
+.cotiza-categorias b {
+  display: block;
+  font-family: var(--font-family-oswald);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.cotiza-categorias li > a:hover b {
+  color: var(--medio);
+}
+
+.cotiza-categorias small {
+  color: var(--texto);
+  font-size: 0.875rem;
+}
+
+.cotiza-categorias p {
+  display: none;
+}
+
+/* Lo que más pide un colegio ocupa el doble. */
+.cotiza-categorias li[data-ancha] {
+  grid-column: span 2;
+}
+
+.cotiza-categorias li[data-ancha] > a {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.cotiza-categorias li[data-ancha] .cotiza-foto {
+  max-width: none;
+  margin: 0;
+}
+
+.cotiza-categorias li[data-ancha] b {
+  font-size: 1.5rem;
+}
+
+/* Resultados */
+
+.cotiza-cabeza {
+  display: flex;
+  align-items: center;
+}
+
+.cotiza-cabeza .cotiza-foto {
+  flex: none;
+  width: 4.5rem;
+  margin-left: var(--margen);
+}
+
+.cotiza-cabeza .cotiza-foto + h2 {
+  padding-left: 0.875rem;
+}
+
+.cotiza-ruta {
+  padding: 0.875rem var(--margen) 0;
+  font-size: 0.9375rem;
+}
+
+.cotiza-ruta a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--medio);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cotiza-mesa h2 {
+  padding: 0.25rem var(--margen) 0.75rem;
+  font-size: clamp(1.625rem, 6vw, 2.125rem);
+  overflow-wrap: anywhere;
+}
+
+.cotiza-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-bottom: 0.25rem;
+}
+
+.cotiza-fichas {
+  display: flex;
+  gap: 0.5rem;
+  padding: 3px var(--margen);
+  overflow-x: auto;
+}
+
+.cotiza-fichas button {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9375rem;
+}
+
+.cotiza-fichas button:hover {
+  border-color: var(--medio);
+}
+
+.cotiza-fichas small {
+  color: var(--texto);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cotiza-fichas button[aria-pressed="true"],
+.cotiza-fichas button[data-quitar] {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: #fff;
+}
+
+.cotiza-fichas button[aria-pressed="true"] small {
+  color: #CBD5E0;
+}
+
+.cotiza-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 var(--margen);
+  font-size: 0.9375rem;
+}
+
+.cotiza-marca select {
+  flex: 1;
+  max-width: 18rem;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid #8795A8;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--azul);
+  font-size: 1rem;
+}
+
+.cotiza-cuenta,
+.cotiza-cargando {
+  padding: 0.625rem var(--margen) 0.875rem;
+  color: var(--texto);
+  font-size: 0.9375rem;
+}
+
+.cotiza-cargando {
+  min-height: 60vh;
+}
+
+.cotiza-productos {
+  border-top: 1px solid var(--linea);
+}
+
+/* En celular, un renglón por producto: la foto a la izquierda y el nombre completo. */
+.cotiza-producto {
+  position: relative;
+  display: grid;
+  grid-template: "foto datos" 1fr "foto accion" auto / 6.5rem minmax(0, 1fr);
+  gap: 0.625rem 0.875rem;
+  padding: 0.875rem var(--margen);
+  border-bottom: 1px solid var(--linea);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 9rem;
+}
+
+.cotiza-foto {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 0;
+}
+
+.cotiza-producto .cotiza-foto {
+  grid-area: foto;
+  align-self: start;
+}
+
+.cotiza-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cotiza-foto[data-sin-foto] {
+  background: #F3F6F8;
+  color: #6B83A8;
+}
+
+.cotiza-dibujo {
+  width: 46%;
+}
+
+.cotiza-datos {
+  grid-area: datos;
+}
+
+.cotiza-producto h3 {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.cotiza-producto h3 button {
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+/* Toda la tarjeta abre la ficha; los botones quedan por encima. */
+.cotiza-producto h3 button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cotiza-producto h3 button:focus-visible {
+  outline: none;
+}
+
+.cotiza-producto:has(h3 button:focus-visible) {
+  outline: 3px solid var(--medio);
+  outline-offset: -3px;
+}
+
+.cotiza-producto:hover h3 {
+  color: var(--medio);
+}
+
+.cotiza-accion {
+  grid-area: accion;
+  position: relative;
+  justify-self: start;
+}
+
+.cotiza-ref {
+  margin-top: 0.25rem;
+  color: var(--texto);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cotiza-ref b {
+  margin-right: 0.25rem;
+}
+
+.cotiza-distingue {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.cotiza-precio {
+  margin-top: 0.375rem;
+  font-family: var(--font-family-oswald);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cotiza-precio small {
+  color: var(--texto);
+  font-family: var(--font-family-lato);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.cotiza-aviso {
+  margin-top: 0.375rem;
+  color: #8A4B00;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.cotiza-agregar {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--azul);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--azul);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background-color 0.15s, color 0.15s, transform 0.16s var(--sale);
+}
+
+.cotiza-agregar:hover {
+  background: var(--azul);
+  color: #fff;
+}
+
+.cotiza-cantidad {
+  display: inline-flex;
+  height: 2.75rem;
+  border: 1px solid var(--azul);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cotiza-cantidad button {
+  width: 2.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.cotiza-cantidad button:disabled {
+  color: #A3AFBF;
+  cursor: default;
+}
+
+.cotiza-cantidad button:active:not(:disabled) {
+  background: var(--linea);
+}
+
+.cotiza-cantidad button:hover:not(:disabled) {
+  background: var(--mesa);
+}
+
+.cotiza-cantidad input {
+  width: 2.75rem;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cotiza-cantidad :focus-visible {
+  outline-offset: -3px;
+}
+
+/* Al avanzar con el teclado, lo enfocado no queda debajo de la barra. */
+@media (max-width: 1059px) {
+  html:has(.cotiza-barra) {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
+.cotiza-mas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1.5rem 1rem 2rem;
+  color: var(--texto);
+  font-size: 0.9375rem;
+}
+
+.cotiza-mas button {
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  border-radius: 4px;
+  background: var(--azul);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cotiza-mas button:hover {
+  background: var(--medio);
+}
+
+.cotiza-vacio {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.5rem var(--margen) 3rem;
+  border-top: 1px solid var(--linea);
+  font-size: 1.0625rem;
+}
+
+.cotiza-vacio .cotiza-agregar {
+  padding-block: 0.625rem;
+  text-align: left;
+}
+
+/* ——— La hoja ——— */
+
+.hoja {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.hoja-cabeza {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.125rem;
+  border-bottom: 3px solid var(--azul);
+}
+
+.hoja-cabeza img {
+  width: 8.75rem;
+  height: auto;
+  /* El logo es blanco: en el papel va azul. */
+  filter: brightness(0) saturate(100%) invert(11%) sepia(33%) saturate(2590%) hue-rotate(185deg) brightness(94%) contrast(97%);
+}
+
+.hoja-cabeza h2:focus {
+  outline: none;
+}
+
+.hoja-cabeza h2 {
+  padding: 0;
+  font-size: 1.375rem;
+}
+
+.hoja-linea {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0 1.125rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.hoja-mas-datos {
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.5rem;
+  color: var(--medio);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.hoja-mas-datos span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.hoja-linea label {
+  flex: none;
+  color: var(--texto);
+  font-size: 0.9375rem;
+}
+
+.hoja-linea input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hoja input::placeholder,
+.hoja textarea::placeholder {
+  color: #667085;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.hoja-linea:focus-within {
+  box-shadow: inset 3px 0 0 var(--medio);
+  background: #F6F9FB;
+}
+
+.hoja-linea input:focus-visible {
+  outline: none;
+}
+
+.hoja-linea:has([aria-invalid="true"]) {
+  border-bottom-color: var(--rojo);
+}
+
+.hoja-error {
+  padding: 0.5rem 1.125rem;
+  color: #B02A37;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.hoja-renglones li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1.125rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.hoja-mini {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 3rem;
+  height: 3rem;
+}
+
+.hoja-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hoja-mini svg {
+  width: 1.75rem;
+  color: #6B83A8;
+}
+
+.hoja-nombre {
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.hoja-cuentas {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hoja-cuentas > b {
+  font-variant-numeric: tabular-nums;
+}
+
+.hoja-renglones .cotiza-cantidad {
+  height: 2.25rem;
+  border-color: var(--linea);
+}
+
+.hoja-renglones .cotiza-cantidad button {
+  width: 2.25rem;
+}
+
+.cifra {
+  display: inline-block;
+}
+
+.hoja-quitar {
+  min-height: 2.25rem;
+  margin-left: auto;
+  color: var(--texto);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.hoja-quitar:hover {
+  color: #B02A37;
+}
+
+/* Sin productos, la hoja muestra sus renglones en blanco. */
+.hoja-vacia {
+  min-height: 10.75rem;
+  background: repeating-linear-gradient(#fff 0 2.625rem, var(--linea) 2.625rem calc(2.625rem + 1px));
+}
+
+.hoja-vacia p {
+  padding: 0.3125rem 1.125rem;
+  color: var(--texto);
+  font-size: 0.9375rem;
+  line-height: calc(2.625rem + 1px);
+  padding-block: 0;
+}
+
+.hoja-deshacer {
+  padding: 0.625rem 1.125rem;
+  background: var(--mesa);
+  font-size: 0.875rem;
+}
+
+.hoja-suelto,
+.hoja-nota {
+  padding: 0.75rem 1.125rem;
+  border-bottom: 1px solid var(--linea);
+  font-size: 0.9375rem;
+}
+
+.hoja-suelto label,
+.hoja-nota label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.hoja-suelto > div {
+  display: flex;
+}
+
+.hoja-suelto input,
+.hoja-nota textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8795A8;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 1rem;
+}
+
+.hoja-suelto input {
+  height: 2.75rem;
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+}
+
+.hoja-suelto input:focus-visible {
+  position: relative;
+  outline-offset: 0;
+}
+
+.hoja-suelto button {
+  padding: 0 0.875rem;
+  border: 1px solid #8795A8;
+  border-radius: 0 4px 4px 0;
+  font-weight: 700;
+}
+
+.hoja-suelto button:hover {
+  background: var(--mesa);
+}
+
+.hoja-nota button,
+.hoja-otras button {
+  min-height: 1.75rem;
+  color: var(--medio);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.hoja-pie {
+  padding: 0.875rem 1.125rem 1.125rem;
+}
+
+.hoja-precio {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 700;
+}
+
+.hoja-precio + .hoja-precio {
+  margin-top: 0.25rem;
+}
+
+.hoja-precio[data-total] > span,
+.hoja-precio[data-total] .cifra {
+  color: var(--azul);
+  font-family: var(--font-family-oswald);
+  font-size: 1.375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.hoja-precio[data-total] > span:first-child {
+  font-size: 1.125rem;
+}
+
+.hoja-precio span:last-child {
+  color: var(--texto);
+  font-weight: 400;
+  text-align: right;
+}
+
+.hoja-enviar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  margin-top: 0.875rem;
+  border-radius: 4px;
+  background: var(--rojo);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.hoja-enviar:hover {
+  background: #A02128;
+}
+
+.hoja-otras {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+}
+
+.hoja-estado:not(:empty) {
+  margin-top: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--mesa);
+  font-size: 0.9375rem;
+}
+
+.cotiza-pequeno {
+  margin-top: 0.75rem;
+  color: var(--texto);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.cotiza-pequeno summary {
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+
+.cotiza-pequeno a {
+  text-decoration: underline;
+}
+
+.cotiza-cerrar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 4px;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.cotiza-cerrar:hover {
+  background: var(--mesa);
+}
+
+/* Celular: la hoja asoma abajo y se abre completa. */
+
+.cotiza-barra {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom));
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  background: var(--azul);
+  color: #fff;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.cotiza-barra-cuenta {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--azul);
+  font-family: var(--font-family-oswald);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.cotiza-barra b {
+  margin-left: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rojo);
+  border-radius: 4px;
+  background: var(--rojo);
+  font-size: 0.9375rem;
+}
+
+/* Vacía, no pide que la toquen. */
+.cotiza-barra[data-vacia="true"] b {
+  border-color: rgb(255 255 255 / 0.5);
+  background: transparent;
+}
+
+.cotiza-barra.foco-claro:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
+
+.hoja-completa {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(10 35 66 / 0.6);
+}
+
+.hoja-completa > div {
+  height: 100%;
+  background: #fff;
+}
+
+.hoja-completa .hoja {
+  height: 100%;
+}
+
+/* Enviar queda siempre a la vista, por larga que sea la lista. */
+.hoja-cuerpo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hoja-pie {
+  border-top: 1px solid var(--linea);
+}
+
+.hoja-completa .hoja-cabeza {
+  padding-block: 0.5rem;
+}
+
+.hoja-completa .hoja-cabeza img {
+  display: none;
+}
+
+/* Ficha del producto */
+
+.cotiza-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  align-items: end;
+  background: rgb(10 35 66 / 0.6);
+}
+
+.cotiza-ficha {
+  position: relative;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+}
+
+.cotiza-abriendo {
+  margin: auto;
+  padding: 1rem 1.5rem;
+  background: #fff;
+}
+
+.cotiza :is(h1, h2, .cotiza-mesa):focus,
+.cotiza-ficha:focus-visible,
+.hoja-completa > div:focus-visible {
+  outline: none;
+}
+
+.cotiza-ficha > .cotiza-cerrar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+  display: block;
+  margin: 0.5rem 0.5rem -3.25rem auto;
+  background: #fff;
+}
+
+.cotiza-ficha > .cotiza-foto {
+  max-width: 15rem;
+  margin: 0.75rem auto 0;
+}
+
+.ficha-galeria {
+  padding: 0.75rem 1.125rem 0;
+}
+
+.ficha-galeria > .cotiza-foto {
+  overflow: hidden;
+  max-width: 17rem;
+  margin-inline: auto;
+}
+
+.ficha-galeria video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ficha-miniaturas {
+  display: flex;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+
+.ficha-miniaturas button {
+  width: 3rem;
+  height: 3rem;
+  padding: 2px;
+  border-bottom: 3px solid transparent;
+  opacity: 0.7;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.ficha-miniaturas button:hover,
+.ficha-miniaturas button[aria-current="true"] {
+  opacity: 1;
+}
+
+.ficha-miniaturas button[aria-current="true"] {
+  border-color: var(--rojo);
+}
+
+.ficha-miniaturas img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cotiza-ficha-texto {
+  padding: 1rem 1.125rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.cotiza-ficha h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.cotiza-ficha dl {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--linea);
+}
+
+.cotiza-ficha dl div {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--linea);
+  font-size: 0.9375rem;
+}
+
+.cotiza-ficha dt {
+  flex: 0 0 6.5rem;
+  color: var(--texto);
+}
+
+.cotiza-ficha dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cotiza-detalle {
+  margin-top: 0.875rem;
+  padding-left: 1.125rem;
+  list-style: disc;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.cotiza-detalle li::marker {
+  color: var(--medio);
+}
+
+.cotiza-ficha-accion {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.125rem;
+}
+
+.cotiza-ficha-accion .cotiza-agregar {
+  min-height: 3.25rem;
+  border-color: var(--rojo);
+  background: var(--rojo);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.cotiza-ficha-accion .cotiza-agregar:hover {
+  border-color: #A02128;
+  background: #A02128;
+}
+
+.cotiza-opciones {
+  margin-top: 1rem;
+  border-top: 1px solid var(--linea);
+}
+
+.cotiza-opciones li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.cotiza-opciones b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Entrada: dos hojas sobre la mesa azul, una por cada forma de comprar ——— */
+
+.entrada {
+  padding: 1rem 1rem 2rem;
+  background: var(--azul);
+  color: #fff;
+}
+
+.entrada-titulo {
+  max-width: 72rem;
+  margin: 0 auto 0.875rem;
+}
+
+.entrada-titulo h1 {
+  font-size: clamp(1.75rem, 7.5vw, 3.25rem);
+}
+
+.entrada-titulo p {
+  max-width: 60ch;
+  margin-top: 0.5rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.entrada-seguir {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.entrada-hojas {
+  display: grid;
+  gap: 1rem;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.entrada-hoja {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem 0.875rem;
+  background: #fff;
+  color: var(--azul);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.2), 0 28px 48px -20px rgb(0 0 0 / 0.6);
+}
+
+.entrada-cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.entrada-cabeza > span {
+  flex: none;
+  color: var(--texto);
+  font-size: 0.9375rem;
+}
+
+.entrada-cabeza b {
+  color: var(--azul);
+  font-family: var(--font-family-oswald);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.entrada-hoja h2 {
+  font-size: 1.625rem;
+}
+
+.entrada-hoja > p {
+  margin-top: 0.25rem;
+  color: var(--texto);
+  line-height: 1.45;
+}
+
+.entrada-lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-block: 0.5rem;
+  border-block: 1px solid var(--linea);
+}
+
+.entrada-columnas,
+.entrada-renglon > span:nth-child(2) {
+  display: none;
+}
+
+.entrada-renglon {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  text-align: center;
+}
+
+.entrada-renglon .cotiza-foto {
+  width: 3.25rem;
+}
+
+.entrada-precio {
+  color: var(--texto);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.entrada-hoja:last-child .entrada-precio {
+  color: var(--azul);
+  font-weight: 700;
+}
+
+.entrada-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.625rem;
+  color: var(--texto);
+}
+
+.entrada-pie b {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  white-space: nowrap;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--rojo);
+  border-radius: 4px;
+  background: var(--rojo);
+  color: #fff;
+  transition: background-color 0.15s;
+}
+
+/* Un solo botón rojo: el del catálogo completo. */
+.entrada-hoja:last-child .entrada-pie b {
+  border-color: var(--azul);
+  background: #fff;
+  color: var(--azul);
+}
+
+/* ——— Tableta y computador ——— */
+
+@media (min-width: 700px) {
+  .cotiza,
+  .tienda-encabezado,
+  .cotiza-titulo {
+    --margen: 1.5rem;
+  }
+
+  .tienda-encabezado,
+  .cotiza-titulo,
+  .cotiza-buscador {
+    padding-inline: 1.5rem;
+  }
+
+  .entrada {
+    min-height: calc(100dvh - 4rem);
+    padding: clamp(1.5rem, 5vh, 3.5rem) 1.5rem 4rem;
+  }
+
+  .entrada-titulo {
+    margin-bottom: 2rem;
+  }
+
+  .entrada-hojas {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .entrada-hoja {
+    padding: 1.75rem 1.75rem 1.5rem;
+  }
+
+  .entrada-hoja h2 {
+    font-size: clamp(1.25rem, 2.9vw, 2.5rem);
+  }
+
+  .entrada-hoja > p {
+    min-height: 2.9em;
+    font-size: 1.0625rem;
+  }
+
+  .entrada-lista {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 1rem;
+    padding: 0;
+    border-block: 0;
+  }
+
+  .entrada-columnas {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 0.375rem;
+    border-bottom: 3px solid var(--azul);
+    color: var(--texto);
+    font-size: 0.9375rem;
+  }
+
+  .entrada-renglon {
+    grid-template-columns: 5.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--linea);
+    text-align: left;
+    font-size: 1.0625rem;
+  }
+
+  .entrada-renglon > span:nth-child(2) {
+    display: block;
+  }
+
+  .entrada-renglon .cotiza-foto {
+    width: 5.25rem;
+  }
+
+  .entrada-precio {
+    font-size: 1.0625rem;
+  }
+
+  .entrada-pie {
+    margin-top: auto;
+    padding-top: 1.25rem;
+  }
+
+  .entrada-cabeza b {
+    font-size: clamp(1.25rem, 2.9vw, 2.5rem);
+  }
+
+  .entrada-pie b {
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .cotiza-mesa {
+    padding-inline: 1.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .cotiza-recibida,
+  html[data-llega="lista"] .cotiza-mesa::before {
+    margin-inline: 0;
+  }
+
+  .cotiza-categorias {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--linea);
+  }
+
+  .cotiza-categorias li {
+    padding: 1.125rem;
+  }
+
+  .cotiza-categorias .cotiza-foto {
+    max-width: 9.5rem;
+  }
+
+  .cotiza-categorias p {
+    display: block;
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  .cotiza-categorias p a {
+    display: block;
+    padding: 0.1875rem 0;
+    color: var(--medio);
+  }
+
+  /* Foto a la izquierda en toda la altura; nombre y atajos a la derecha. */
+  .cotiza-categorias li[data-ancha] {
+    display: grid;
+    grid-template: 1fr 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .cotiza-categorias li[data-ancha] > a {
+    display: grid;
+    grid-area: 1 / 1 / 3 / 3;
+    grid-template: subgrid / subgrid;
+    align-items: end;
+    gap: 0 1.5rem;
+  }
+
+  .cotiza-categorias li[data-ancha] .cotiza-foto {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    max-width: 14rem;
+    margin-inline: auto;
+  }
+
+  .cotiza-categorias li[data-ancha] > a > span:last-child {
+    grid-area: 1 / 2;
+  }
+
+  .cotiza-categorias li[data-ancha] b {
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  }
+
+  .cotiza-categorias li[data-ancha] p {
+    position: relative;
+    grid-area: 2 / 2;
+  }
+
+  .cotiza-categorias p a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cotiza-fichas {
+    flex-wrap: wrap;
+  }
+
+  .cotiza-productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    overflow: hidden;
+  }
+
+  /* Los renglones salen del borde de cada casilla: la lámina queda pareja aunque la última fila no se llene. */
+  .cotiza-producto {
+    grid-template: "foto" auto "datos" 1fr "accion" auto / minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1rem 1.125rem 1.125rem;
+    margin: 0 -1px -1px 0;
+    border: solid var(--linea);
+    border-width: 0 1px 1px 0;
+    contain-intrinsic-size: auto 23rem;
+  }
+
+  .cotiza-producto .cotiza-foto {
+    width: 100%;
+    max-width: 11rem;
+    justify-self: center;
+  }
+
+  .cotiza-accion {
+    justify-self: stretch;
+  }
+
+  .cotiza-accion .cotiza-agregar,
+  .cotiza-accion .cotiza-cantidad {
+    width: 100%;
+  }
+
+  .cotiza-accion .cotiza-cantidad input {
+    flex: 1;
+  }
+
+  .hoja-completa > div {
+    width: 27rem;
+    margin-left: auto;
+  }
+
+  .cotiza-productos[data-con-precio] {
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+
+  .cotiza-productos[data-con-precio] .cotiza-foto {
+    max-width: 17rem;
+  }
+
+  .ficha-galeria {
+    padding: 1.5rem;
+  }
+
+  .ficha-galeria > .cotiza-foto {
+    max-width: none;
+  }
+
+  .cotiza-fondo {
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .cotiza-ficha {
+    display: grid;
+    grid-template-columns: 20rem minmax(0, 1fr);
+    width: min(54rem, 100%);
+    max-height: 88dvh;
+  }
+
+  .cotiza-ficha > .cotiza-cerrar {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    margin: 0;
+  }
+
+  .cotiza-ficha > .cotiza-foto {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem;
+    align-self: start;
+  }
+
+  .cotiza-ficha-texto {
+    padding: 1.75rem 1.75rem 1.75rem 0.5rem;
+  }
+
+  .cotiza-ficha h2 {
+    padding-right: 2.5rem;
+    font-size: 1.625rem;
+  }
+}
+
+@media (min-width: 1060px) {
+  .tienda-marco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 23.5rem;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .tienda-encabezado,
+  .tienda-marco {
+    padding-inline: max(1.5rem, calc((100vw - 100rem) / 2 + 1.5rem));
+  }
+
+  .cotiza-titulo,
+  .cotiza-buscador,
+  .cotiza-mesa {
+    padding-inline: 0;
+  }
+
+  .cotiza-mesa {
+    padding-bottom: 4rem;
+  }
+
+  .cotiza-barra {
+    display: none;
+  }
+
+  /* La hoja se apoya sobre la franja azul y acompaña al bajar. */
+  .cotiza-lado {
+    display: block;
+    position: sticky;
+    top: 1rem;
+    z-index: 31;
+    padding-top: 1rem;
+    margin-bottom: 2rem;
+    view-transition-name: hoja;
+  }
+
+  .cotiza-lado .hoja {
+    max-height: calc(100dvh - 3rem);
+    box-shadow: 0 1px 2px rgb(10 35 66 / 0.12), 0 12px 28px -12px rgb(10 35 66 / 0.35);
+  }
+}
+
+@media (min-width: 1060px) and (max-height: 820px) {
+  .cotiza-lado .hoja-cabeza {
+    padding-block: 0.5rem;
+  }
+
+  .cotiza-lado .hoja-linea input {
+    height: 2.375rem;
+  }
+}
+
+/* ——— Movimiento ——— */
+
+/* La foto que viaja de la tarjeta a la hoja (src/lib/movimiento.js). */
+.en-viaje {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  color: #6B83A8;
+}
+
+/* La foto se levanta de la tarjeta como una ficha de papel. */
+.en-viaje > div {
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 14px 28px -10px rgb(10 35 66 / 0.5);
+}
+
+.en-viaje > div,
+.en-viaje :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cotiza-barra i {
+  font-style: normal;
+}
+
+.cotiza-barra {
+  view-transition-name: hoja;
+}
+
+/* Mientras está abierta, la hoja es la completa. */
+.cotiza-barra[data-abierta="true"] {
+  view-transition-name: none;
+}
+
+.hoja-completa {
+  view-transition-name: velo;
+}
+
+.hoja-completa > div {
+  view-transition-name: hoja-abierta;
+}
+
+.cotiza-fondo {
+  view-transition-name: velo;
+}
+
+.cotiza-ficha {
+  view-transition-name: ficha;
+}
+
+.cotiza-fichas button[aria-pressed="true"] {
+  view-transition-name: filtro;
+}
+
+.tienda-encabezado {
+  view-transition-name: encabezado;
+}
+
+.tienda-logo {
+  view-transition-name: logo;
+}
+
+.tienda-modos {
+  view-transition-name: modos;
+}
+
+.tienda-volver {
+  view-transition-name: volver;
+}
+
+.cotiza-buscador {
+  view-transition-name: buscador;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Lo anterior se borra encima de lo nuevo, que ya está quieto debajo: lo que no cambió no parpadea. El fundido del
+   navegador suma las dos imágenes y quema los colores; por eso va uno propio. */
+::view-transition-old(*) {
+  z-index: 1;
+  animation: aparece 0.12s ease-out reverse both;
+}
+
+::view-transition-new(*) {
+  animation: none;
+}
+
+/* Lo que sale se va antes de que entre lo nuevo: cada zona tiene su nombre ("zona-…") y nunca se leen encimadas. */
+::view-transition-old(*):only-child {
+  animation: aparece 0.08s ease-in reverse both;
+}
+
+::view-transition-new(*):only-child {
+  animation: aparece 0.18s 0.06s ease-out both;
+}
+
+/* De atrás hacia adelante: la hoja, el velo, la ficha, la foto que viaja hacia ella y la hoja abierta en celular. */
+::view-transition-group(hoja),
+::view-transition-group(foto-categoria) {
+  z-index: 1;
+}
+
+::view-transition-group(velo) {
+  z-index: 2;
+}
+
+::view-transition-group(ficha) {
+  z-index: 3;
+}
+
+::view-transition-group(foto-producto) {
+  z-index: 4;
+}
+
+::view-transition-group(hoja-abierta) {
+  z-index: 5;
+}
+
+/* La franja azul está desde el primer cuadro: si apareciera de a poco, se vería gris. */
+::view-transition-new(zona-entrada):only-child,
+::view-transition-new(zona-titulo-cotizar):only-child,
+::view-transition-new(zona-titulo-con-precio):only-child,
+::view-transition-new(buscador):only-child {
+  animation: none;
+}
+
+::view-transition-old(logo) {
+  display: none;
+}
+
+::view-transition-new(logo) {
+  animation: none;
+}
+
+/* La hoja cambia de tamaño sin estirar lo escrito. */
+::view-transition-old(hoja),
+::view-transition-new(hoja) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* La ficha y la hoja suben desde abajo. La hoja baja por donde vino; la ficha se quita rápido para no tapar la foto que vuelve. */
+  ::view-transition-new(hoja-abierta):only-child,
+  ::view-transition-new(ficha):only-child {
+    animation: sube 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* En computador la ficha se abre en su sitio: la que se mueve es la foto. */
+  @media (min-width: 700px) {
+    ::view-transition-new(ficha):only-child {
+      animation: aparece 0.16s 0.1s ease-out both;
+    }
+  }
+
+  ::view-transition-old(hoja-abierta):only-child {
+    animation: baja 0.24s cubic-bezier(0.4, 0, 0.9, 0.5) both;
+  }
+
+  .cotiza :is(.cotiza-agregar, .hoja-enviar, .cotiza-mas button, .cotiza-fichas button, .cotiza-barra b, .entrada-pie b):active {
+    transform: scale(0.97);
+  }
+
+  .cotiza-producto .cotiza-foto img[data-aparece] {
+    transition: opacity 0.3s, transform 0.4s var(--sale);
+  }
+
+  .cotiza-producto .cotiza-foto img[data-aparece]:not([data-lista]) {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  .ficha-galeria img[data-lado] {
+    animation: pasa 0.26s var(--sale);
+  }
+
+  .ficha-galeria img[data-lado="izquierda"] {
+    --desde: -14%;
+  }
+
+  /* Entrada: cada hoja cae en la mesa y se escriben sus renglones. Es la única secuencia que corre sola, y solo la primera vez. */
+  .entrada-hoja {
+    transition: transform 0.28s var(--sale);
+  }
+
+  .entrada[data-primera] .entrada-hoja {
+    animation: hoja-cae 0.42s var(--sale) backwards;
+  }
+
+  .entrada[data-primera] .entrada-hoja:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+
+  .entrada[data-primera] .entrada-renglon {
+    animation: se-escribe 0.38s var(--sale) backwards;
+    animation-delay: calc(0.2s + var(--turno) * 0.09s);
+  }
+
+  .entrada[data-primera] .entrada-hoja:nth-child(2) .entrada-renglon {
+    animation-delay: calc(0.27s + var(--turno) * 0.09s);
+  }
+
+  .entrada-renglon .cotiza-foto {
+    transition: transform 0.32s var(--sale);
+    transition-delay: calc(var(--turno) * 0.03s);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cotiza-categorias .cotiza-foto,
+    .cotiza-producto .cotiza-foto {
+      transition: transform 0.32s var(--sale);
+    }
+
+    .cotiza-categorias li > a:hover .cotiza-foto,
+    .cotiza-producto:hover .cotiza-foto {
+      transform: scale(1.06);
+    }
+
+    /* La hoja que se va a tomar se levanta de la mesa; la otra espera. */
+    .entrada-hoja:hover {
+      transform: translateY(-0.5rem);
+    }
+
+    .entrada-hoja:hover .entrada-renglon .cotiza-foto {
+      transform: translateX(0.375rem) scale(1.08);
+    }
+  }
+}
+
+.entrada-hoja:hover .entrada-pie b {
+  background: #A02128;
+}
+
+.entrada-hoja:last-child:hover .entrada-pie b {
+  background: var(--azul);
+  color: #fff;
+}
+
+/* Con movimiento reducido no se desplaza nada: solo un cambio suave. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 0s;
+  }
+
+}
+
+@keyframes sube {
+  from { transform: translateY(100vh); }
+}
+
+@keyframes baja {
+  to { transform: translateY(100vh); }
+}
+
+@keyframes aparece {
+  from { opacity: 0; }
+}
+
+@keyframes pasa {
+  from { transform: translateX(var(--desde, 14%)); opacity: 0; }
+}
+
+@keyframes hoja-cae {
+  from { transform: translateY(1.5rem); opacity: 0; }
+}
+
+@keyframes se-escribe {
+  from { clip-path: inset(0 100% 0 0); }
+}
+
+/* Portátiles de colegio (1280x720 y 1366x768): los dos botones a la vista. */
+@media (min-width: 700px) and (max-height: 800px) {
+  .entrada {
+    padding-block: 1.25rem 2rem;
+  }
+
+  .entrada-titulo {
+    margin-bottom: 0.75rem;
+  }
+
+  .entrada-hoja {
+    padding-block: 1.25rem 1rem;
+  }
+
+  .entrada-renglon .cotiza-foto {
+    width: 4rem;
+  }
+}
+
+@media (min-width: 1060px) and (max-height: 800px) {
+  .cotiza-lado .hoja:has(.hoja-renglones) .hoja-cabeza {
+    padding-block: 0.5rem;
+  }
+
+  .cotiza-lado .hoja:has(.hoja-renglones) .hoja-cabeza img {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .entrada-hojas {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}
+
+@media (max-width: 379px) {
+  .entrada-hoja h2,
+  .entrada-cabeza b {
+    font-size: 1.1875rem;
+  }
+
+  .entrada-cabeza {
+    gap: 0.5rem;
+  }
+
+  .cotiza-barra i {
+    display: none;
+  }
+}
+
+/* La cámara es alargada y su foto trae más aire que las demás. */
+.cotiza-categorias li:first-child .cotiza-foto {
+  overflow: clip;
+}
+
+.cotiza-categorias li:first-child img {
+  scale: 1.2;
+}

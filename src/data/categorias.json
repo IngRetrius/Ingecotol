@@ -1,0 +1,614 @@
+[
+ {
+  "id": "camaras",
+  "nombre": "Cámaras y grabadores",
+  "total": 1072,
+  "tipos": [
+   [
+    "camaras",
+    "Cámaras para grabador",
+    256
+   ],
+   [
+    "ip",
+    "Cámaras IP",
+    192
+   ],
+   [
+    "wifi",
+    "Cámaras wifi",
+    152
+   ],
+   [
+    "grabadores",
+    "Grabadores",
+    173
+   ],
+   [
+    "vehiculos",
+    "Cámaras para vehículos y corporales",
+    50
+   ],
+   [
+    "accesorios",
+    "Fuentes, cajas y accesorios",
+    173
+   ],
+   [
+    "monitores",
+    "Monitores y soportes",
+    10
+   ],
+   [
+    "software",
+    "Servidores y programas de video",
+    66
+   ]
+  ]
+ },
+ {
+  "id": "redes",
+  "nombre": "Internet y redes",
+  "total": 1570,
+  "tipos": [
+   [
+    "wifi",
+    "Routers y wifi",
+    388
+   ],
+   [
+    "switches",
+    "Switches",
+    405
+   ],
+   [
+    "enlaces",
+    "Enlaces y antenas",
+    192
+   ],
+   [
+    "adaptadores",
+    "Tarjetas y adaptadores de red",
+    44
+   ],
+   [
+    "telefonia",
+    "Telefonía y videoconferencia",
+    86
+   ],
+   [
+    "fibra-hogar",
+    "Fibra hasta el hogar",
+    122
+   ],
+   [
+    "modulos",
+    "Módulos y equipos de red",
+    333
+   ]
+  ]
+ },
+ {
+  "id": "cableado",
+  "nombre": "Cableado y racks",
+  "total": 941,
+  "tipos": [
+   [
+    "cable",
+    "Cable de red",
+    86
+   ],
+   [
+    "patch",
+    "Patch cords",
+    165
+   ],
+   [
+    "conectores",
+    "Conectores, tomas y paneles",
+    219
+   ],
+   [
+    "fibra",
+    "Fibra óptica",
+    256
+   ],
+   [
+    "racks",
+    "Racks y gabinetes",
+    119
+   ],
+   [
+    "canaletas",
+    "Canaletas y organización",
+    57
+   ],
+   [
+    "herramientas",
+    "Herramientas",
+    39
+   ]
+  ]
+ },
+ {
+  "id": "accesorios",
+  "nombre": "Accesorios de computador",
+  "total": 908,
+  "tipos": [
+   [
+    "teclados",
+    "Teclados y mouse",
+    231
+   ],
+   [
+    "audifonos",
+    "Audífonos y diademas",
+    83
+   ],
+   [
+    "camaras-web",
+    "Cámaras web",
+    23
+   ],
+   [
+    "almacenamiento",
+    "Discos y memorias",
+    157
+   ],
+   [
+    "partes",
+    "Memoria RAM y partes",
+    71
+   ],
+   [
+    "cargadores",
+    "Cargadores y baterías",
+    86
+   ],
+   [
+    "cables",
+    "Cables y adaptadores",
+    126
+   ],
+   [
+    "soportes",
+    "Bases, morrales y limpieza",
+    85
+   ],
+   [
+    "gamer",
+    "Sillas y accesorios gamer",
+    46
+   ]
+  ]
+ },
+ {
+  "id": "impresion",
+  "nombre": "Impresión",
+  "total": 441,
+  "tipos": [
+   [
+    "impresoras",
+    "Impresoras",
+    72
+   ],
+   [
+    "escaneres",
+    "Escáneres",
+    9
+   ],
+   [
+    "toner",
+    "Tóner",
+    142
+   ],
+   [
+    "tinta",
+    "Tintas y cartuchos",
+    176
+   ],
+   [
+    "papel",
+    "Papel",
+    5
+   ],
+   [
+    "repuestos",
+    "Repuestos",
+    37
+   ]
+  ]
+ },
+ {
+  "id": "computadores",
+  "nombre": "Computadores y tablets",
+  "total": 301,
+  "tipos": [
+   [
+    "portatiles",
+    "Portátiles",
+    87
+   ],
+   [
+    "escritorio",
+    "De escritorio",
+    39
+   ],
+   [
+    "todo-en-uno",
+    "Todo en uno",
+    19
+   ],
+   [
+    "monitores",
+    "Monitores",
+    50
+   ],
+   [
+    "tablets",
+    "Tablets",
+    44
+   ],
+   [
+    "servidores",
+    "Servidores",
+    7
+   ],
+   [
+    "celulares",
+    "Celulares y relojes",
+    55
+   ]
+  ]
+ },
+ {
+  "id": "video-sonido",
+  "nombre": "TV, video y sonido",
+  "total": 261,
+  "tipos": [
+   [
+    "televisores",
+    "Televisores y soportes",
+    19
+   ],
+   [
+    "proyectores",
+    "Videobeam y accesorios",
+    13
+   ],
+   [
+    "pantallas",
+    "Pantallas interactivas y publicitarias",
+    20
+   ],
+   [
+    "sonido",
+    "Parlantes y cabinas",
+    37
+   ],
+   [
+    "microfonos",
+    "Micrófonos",
+    29
+   ],
+   [
+    "hdmi",
+    "Cables y equipos HDMI",
+    143
+   ]
+  ]
+ },
+ {
+  "id": "acceso",
+  "nombre": "Control de acceso",
+  "total": 624,
+  "tipos": [
+   [
+    "biometricos",
+    "Huella, rostro y tarjeta",
+    131
+   ],
+   [
+    "cerraduras",
+    "Cerraduras y botones",
+    95
+   ],
+   [
+    "videoporteros",
+    "Videoporteros y citófonos",
+    107
+   ],
+   [
+    "vehicular",
+    "Talanqueras y motores de puerta",
+    158
+   ],
+   [
+    "torniquetes",
+    "Torniquetes y detectores de metal",
+    32
+   ],
+   [
+    "tarjetas",
+    "Tarjetas y credenciales",
+    41
+   ],
+   [
+    "accesorios",
+    "Paneles y accesorios",
+    60
+   ]
+  ]
+ },
+ {
+  "id": "alarmas",
+  "nombre": "Alarmas y casa inteligente",
+  "total": 520,
+  "tipos": [
+   [
+    "paneles",
+    "Paneles y kits",
+    98
+   ],
+   [
+    "sensores",
+    "Sensores",
+    180
+   ],
+   [
+    "sirenas",
+    "Sirenas",
+    57
+   ],
+   [
+    "cercas",
+    "Cerca eléctrica",
+    24
+   ],
+   [
+    "casa",
+    "Casa inteligente",
+    46
+   ],
+   [
+    "accesorios",
+    "Accesorios de alarma",
+    115
+   ]
+  ]
+ },
+ {
+  "id": "energia",
+  "nombre": "UPS y energía",
+  "total": 333,
+  "tipos": [
+   [
+    "ups",
+    "UPS",
+    87
+   ],
+   [
+    "reguladores",
+    "Reguladores y multitomas",
+    24
+   ],
+   [
+    "baterias",
+    "Baterías",
+    43
+   ],
+   [
+    "fuentes",
+    "Fuentes de poder",
+    120
+   ],
+   [
+    "solar",
+    "Energía solar",
+    50
+   ],
+   [
+    "proteccion",
+    "Protección contra descargas",
+    9
+   ]
+  ]
+ },
+ {
+  "id": "incendio",
+  "nombre": "Detección de incendios",
+  "total": 362,
+  "tipos": [
+   [
+    "paneles",
+    "Paneles",
+    29
+   ],
+   [
+    "detectores",
+    "Detectores",
+    60
+   ],
+   [
+    "estaciones",
+    "Estaciones, sirenas y luces",
+    40
+   ],
+   [
+    "accesorios",
+    "Módulos, cables y accesorios",
+    233
+   ]
+  ]
+ },
+ {
+  "id": "electrico",
+  "nombre": "Material eléctrico",
+  "total": 170,
+  "tipos": [
+   [
+    "cables",
+    "Cables eléctricos",
+    31
+   ],
+   [
+    "tomas",
+    "Tomas e interruptores",
+    29
+   ],
+   [
+    "tableros",
+    "Tableros y breakers",
+    20
+   ],
+   [
+    "tuberia",
+    "Tubería y cajas",
+    38
+   ],
+   [
+    "canaletas",
+    "Canaletas",
+    19
+   ],
+   [
+    "iluminacion",
+    "Iluminación y ventilación",
+    14
+   ],
+   [
+    "fijacion",
+    "Fijación y herramientas",
+    19
+   ]
+  ]
+ },
+ {
+  "id": "software",
+  "nombre": "Programas y licencias",
+  "total": 322,
+  "tipos": [
+   [
+    "antivirus",
+    "Antivirus",
+    130
+   ],
+   [
+    "office",
+    "Office y Microsoft 365",
+    50
+   ],
+   [
+    "windows",
+    "Windows",
+    13
+   ],
+   [
+    "servidores",
+    "Windows Server y SQL",
+    35
+   ],
+   [
+    "respaldo",
+    "Respaldo y recuperación",
+    31
+   ],
+   [
+    "otros",
+    "Otros programas",
+    63
+   ]
+  ]
+ },
+ {
+  "id": "negocio",
+  "nombre": "Punto de venta",
+  "total": 125,
+  "tipos": [
+   [
+    "impresoras",
+    "Impresoras de recibos",
+    38
+   ],
+   [
+    "lectores",
+    "Lectores de código",
+    35
+   ],
+   [
+    "cajones",
+    "Cajones y contadoras",
+    17
+   ],
+   [
+    "equipos",
+    "Equipos para caja",
+    12
+   ],
+   [
+    "suministros",
+    "Rollos y etiquetas",
+    23
+   ]
+  ]
+ },
+ {
+  "id": "radios",
+  "nombre": "Radios de comunicación",
+  "total": 1891,
+  "tipos": [
+   [
+    "radios",
+    "Radios",
+    81
+   ],
+   [
+    "antenas",
+    "Antenas y cable coaxial",
+    319
+   ],
+   [
+    "accesorios",
+    "Accesorios para radios",
+    285
+   ],
+   [
+    "torres",
+    "Torres y mástiles",
+    78
+   ],
+   [
+    "senal",
+    "Amplificadores de señal celular",
+    27
+   ],
+   [
+    "gps",
+    "GPS y equipos para vehículos",
+    37
+   ],
+   [
+    "repuestos",
+    "Repuestos",
+    1064
+   ]
+  ]
+ },
+ {
+  "id": "hogar",
+  "nombre": "Hogar y otros",
+  "total": 20,
+  "tipos": [
+   [
+    "electro",
+    "Electrodomésticos",
+    13
+   ],
+   [
+    "otros",
+    "Otros",
+    7
+   ]
+  ]
+ }
+]

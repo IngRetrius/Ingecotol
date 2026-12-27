@@ -19,6 +19,13 @@ export const rutas = [
     children: [
       { path: "/", lazy: pagina(() => import("../components/layout/Layout")) },
       { path: "/tienda", lazy: pagina(() => import("../pages/Tienda")) },
+      {
+        lazy: pagina(() => import("../components/tienda/Marco")),
+        children: [
+          { path: "/tienda/cotizar", lazy: pagina(() => import("../pages/Cotizar")) },
+          { path: "/tienda/con-precio", lazy: pagina(() => import("../pages/ConPrecio")) },
+        ],
+      },
       { path: "*", lazy: pagina(() => import("../pages/NotFound")) },
     ],
   },

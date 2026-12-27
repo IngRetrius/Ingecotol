@@ -43,7 +43,9 @@ src/
 
 - `/` - Pagina principal con todas las secciones, sin pantalla de entrada
 - `/app` - Dirección anterior: lleva a `/`
-- `/tienda` - Catalogo de productos
+- `/tienda` - Entrada de la tienda: escoger como comprar
+- `/tienda/cotizar` - Arma tu cotizacion (catalogo sin precios)
+- `/tienda/con-precio` - Arma con precios
 
 ## Deployment
 

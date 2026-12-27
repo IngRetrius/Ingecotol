@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from "react"
+import { Outlet, useLocation } from "react-router"
+import useEncima from "../../hooks/useEncima"
+import useVentana from "../../hooks/useVentana"
+import { useHoja } from "../../lib/cotizacion"
+import { useEnCamino } from "../../lib/movimiento"
+import Hoja from "../cotizador/Hoja"
+import Cifra from "./Cifra"
+import EncabezadoTienda from "./EncabezadoTienda"
+import PieTienda from "./PieTienda"
+import "../../pages/tienda.css"
+
+function HojaEnCelular({ alCerrar, ...resto }) {
+  const ventana = useRef(null)
+  useVentana(ventana, true, alCerrar)
+  return (
+    <div className="hoja-completa" onClick={(e) => e.target === e.currentTarget && alCerrar()}>
+      <div ref={ventana} role="dialog" aria-modal="true" aria-labelledby="hoja-celular" tabIndex={-1}>
+        <Hoja {...resto} id="hoja-celular" alCerrar={alCerrar} />
+      </div>
+    </div>
+  )
+}
+
+// Lo que comparten los dos modos de la tienda: encabezado, pie y la hoja, que es una sola.
+// Al pasar de un modo al otro la hoja no se mueve ni se vacía; solo cambia el estante.
+export default function Marco() {
+  const { pathname, key } = useLocation()
+  const conPrecios = pathname.endsWith("con-precio")
+  // Al llegar desde la entrada, el foco queda en el título de la página y no se pierde.
+  useEffect(() => {
+    if (key !== "default" && document.activeElement === document.body) document.querySelector("main h1")?.focus({ preventScroll: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al cambiar de página
+  }, [pathname])
+  const [datos, setDatos] = useState({ nombre: "", entidad: "", ciudad: "", nota: "" })
+  const [quitado, setQuitado] = useState(null)
+  const { valor: enHoja, abrir, cerrar } = useEncima("hoja")
+  const renglones = useHoja()
+  const hay = renglones.length
+  const llegaron = Math.max(0, hay - useEnCamino())
+  const props = { renglones, datos, setDatos, quitado, setQuitado, conPrecios }
+
+  return (
+    <div className="cotiza">
+      <EncabezadoTienda />
+      <div className="tienda-marco">
+        <div className="tienda-estante">
+          <Outlet context={renglones} />
+        </div>
+        <aside className="cotiza-lado" aria-label="Tu hoja">
+          <Hoja {...props} />
+        </aside>
+      </div>
+      <PieTienda />
+
+      <button type="button" className="cotiza-barra foco-claro" data-abierta={Boolean(enHoja)} data-vacia={!llegaron} onClick={() => abrir("1")}>
+        <span className="cotiza-barra-cuenta">
+          <Cifra valor={llegaron} />
+        </span>
+        <span>
+          {llegaron ? (llegaron === 1 ? "producto en tu hoja" : "productos en tu hoja") : "Tu hoja está vacía"}
+        </span>
+        <b>{llegaron ? <>Revisar<i> y enviar</i></> : "Ver"}</b>
+      </button>
+      <p className="sr-only" role="status">
+        {hay > 0 ? `${hay} en tu hoja` : ""}
+      </p>
+
+      {enHoja && <HojaEnCelular {...props} alCerrar={cerrar} />}
+    </div>
+  )
+}

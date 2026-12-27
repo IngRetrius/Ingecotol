@@ -42,7 +42,7 @@ export default function Layout() {
         ruta="/"
       />
       <ReactLenis root options={{ autoRaf: false }} ref={lenisRef} />
-      <div className="font-family-lato min-h-dvh min-w-dvw flex flex-col overflow-x-hidden">
+      <div className="font-family-lato min-h-dvh min-w-dvw flex flex-col overflow-x-clip">
         {/* Skip link para accesibilidad */}
         <a href="#main-content" className="skip-link">
           Saltar al contenido principal
