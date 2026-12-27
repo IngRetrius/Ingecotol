@@ -1,5 +1,6 @@
-/* Tienda: la entrada (/tienda) y sus dos modos (/tienda/cotizar y /tienda/con-precio).
-   Una mesa gris clara; los productos, en una lámina blanca con renglones, y al lado la hoja que se va llenando.
+/* Tienda: la entrada (/tienda) y sus dos modos (/tienda/paquetes y /tienda/cotizar).
+   Se entra en blanco, como en el inicio; el azul oscuro es solo del encabezado, el pie y la barra de la hoja en celular.
+   Adentro, una mesa gris clara; los productos, en una lámina blanca con renglones, y al lado la hoja que se va llenando.
    El movimiento sigue siempre a la hoja o a la foto que la persona tocó; nada se mueve solo mientras se baja. */
 
 .cotiza {
@@ -12,7 +13,9 @@
   --margen: 1rem;
   --sale: cubic-bezier(0.23, 1, 0.32, 1);
   --panel: cubic-bezier(0.32, 0.72, 0, 1);
+  position: relative;
   min-height: 100vh;
+  padding-top: 4rem; /* el encabezado del sitio */
   background: var(--mesa);
   color: var(--azul);
   font-family: var(--font-family-lato);
@@ -24,99 +27,49 @@
 }
 
 .cotiza h1,
-.cotiza h2,
-.cotiza-titulo h1 {
+.cotiza h2 {
   font-family: var(--font-family-oswald);
   font-weight: 500;
   line-height: 1.12;
   text-wrap: balance;
 }
 
-/* ——— Encabezado y pie ——— */
+/* ——— Los dos modos y el pie ——— */
 
-.tienda-encabezado {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  height: 4rem;
-  padding: 0 1rem 0 0.5rem;
-  background: #0A2342;
-  color: #fff;
-}
-
-.tienda-logo img {
-  height: 3.5rem;
-  width: auto;
-}
-
-.tienda-volver {
-  padding: 0.5rem 0;
-  font-size: 0.9375rem;
-  text-decoration: underline;
-  text-decoration-color: #8FAEDD;
-  text-underline-offset: 0.3em;
-}
-
-/* Los dos modos. La raya se desliza de uno a otro. */
+/* Son el título de la página. La raya se desliza de uno a otro. */
 .tienda-modos {
   display: flex;
-  align-self: stretch;
+  gap: clamp(1rem, 5vw, 2.25rem);
+  padding: 0.75rem 1rem 0;
 }
 
 .tienda-modos a {
   position: relative;
-  display: grid;
-  place-items: center;
-  padding: 0 1rem;
-  color: rgb(255 255 255 / 0.72);
+  padding: 0.375rem 0 0.5rem;
+  color: #5A6678;
   font-family: var(--font-family-oswald);
-  font-size: 1.1875rem;
+  font-size: clamp(1.125rem, 5.6vw, 2.125rem);
   font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
   transition: color 0.15s;
 }
 
-.tienda-modos a:hover,
+.tienda-modos a:hover {
+  color: var(--medio);
+}
+
 .tienda-modos a[aria-current] {
-  color: #fff;
+  color: var(--azul);
+  font-weight: 500;
 }
 
 .tienda-modos i {
   position: absolute;
-  inset: auto 1rem 0;
+  inset: auto 0 0;
   height: 4px;
   background: var(--rojo);
   view-transition-name: modo;
-}
-
-@media (max-width: 699px) {
-  .tienda-encabezado:has(.tienda-modos) {
-    flex-wrap: wrap;
-    height: auto;
-    gap: 0;
-    padding: 0;
-  }
-
-  .tienda-encabezado:has(.tienda-modos) .tienda-logo img {
-    height: 3rem;
-    margin-left: 0.5rem;
-  }
-
-  .tienda-modos {
-    width: 100%;
-    border-bottom: 1px solid rgb(255 255 255 / 0.18);
-  }
-
-  .tienda-modos a {
-    flex: 1;
-    min-height: 2.75rem;
-    padding: 0;
-    font-size: 1.125rem;
-  }
-
-  .tienda-modos i {
-    inset-inline: 1rem;
-  }
 }
 
 .tienda-pie {
@@ -139,32 +92,28 @@
   font-size: 0.875rem;
 }
 
-/* Franja azul de borde a borde, aunque esté dentro de la columna de productos. */
+/* Franja blanca de borde a borde, aunque esté dentro de la columna de productos. */
+.tienda-modos,
 .cotiza-titulo,
 .cotiza-buscador {
-  background: var(--azul);
-  box-shadow: 0 0 0 100vmax var(--azul);
+  background: #fff;
+  box-shadow: 0 0 0 100vmax #fff;
   clip-path: inset(0 -100vmax);
 }
 
 .cotiza-titulo {
-  padding: 1.25rem 1rem 1rem;
-  color: #fff;
-}
-
-.cotiza-titulo h1 {
-  font-size: clamp(2rem, 8vw, 2.75rem);
+  padding: 0.75rem 1rem 0.25rem;
 }
 
 .cotiza-titulo p {
-  max-width: 58ch;
-  margin-top: 0.5rem;
-  color: rgb(255 255 255 / 0.88);
+  max-width: 74ch;
+  color: var(--texto);
   font-size: 1.0625rem;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
-/* Con resultados a la vista, el título ya se leyó: queda para los lectores de pantalla. */
+/* Con resultados a la vista, la explicación ya se leyó: queda para los lectores de pantalla. */
 .cotiza-titulo[data-corto],
 html[data-llega="filtro"] .cotiza-titulo {
   position: absolute;
@@ -194,12 +143,22 @@ html[data-llega="lista"] .cotiza-mesa::before {
   padding: 0.75rem 1rem 0.875rem;
 }
 
+/* Al bajar, separa el buscador de los productos: los dos son blancos. */
+.cotiza-buscador::after {
+  content: "";
+  position: absolute;
+  inset: auto -100vmax 0;
+  height: 1px;
+  background: var(--linea);
+}
+
 .cotiza-buscador form {
   position: relative;
   max-width: 46rem;
 }
 
-.cotiza-buscador svg {
+.cotiza-buscador svg,
+.entrada-buscador svg {
   position: absolute;
   left: 0.9rem;
   top: 50%;
@@ -213,7 +172,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
   width: 100%;
   height: 3.25rem;
   padding: 0 3rem 0 2.875rem;
-  border: 0;
+  border: 1.5px solid #6B7A90;
   border-radius: 4px;
   background: #fff;
   color: var(--azul);
@@ -229,7 +188,12 @@ html[data-llega="lista"] .cotiza-mesa::before {
   display: none;
 }
 
+.cotiza-buscador input:hover {
+  border-color: var(--azul);
+}
+
 .cotiza-buscador input:focus-visible {
+  border-color: var(--medio);
   outline: 3px solid #8FAEDD;
   outline-offset: 0;
 }
@@ -243,10 +207,6 @@ html[data-llega="lista"] .cotiza-mesa::before {
   color: var(--texto);
   font-size: 1.5rem;
   line-height: 1;
-}
-
-.cotiza-buscador.foco-claro button:focus-visible {
-  outline-color: var(--medio);
 }
 
 /* ——— La mesa ——— */
@@ -1018,6 +978,17 @@ html[data-llega="lista"] .cotiza-mesa::before {
   background: #A02128;
 }
 
+/* En computador la hoja está al lado: con un paquete sin agregar, el botón rojo es el de agregarlo. */
+.cotiza:has(.ajustes-total:not([data-igual])) .cotiza-lado .hoja-enviar {
+  border: 1px solid var(--azul);
+  background: #fff;
+  color: var(--azul);
+}
+
+.cotiza:has(.ajustes-total:not([data-igual])) .cotiza-lado .hoja-enviar:hover {
+  background: var(--mesa);
+}
+
 .hoja-otras {
   display: flex;
   justify-content: space-between;
@@ -1102,10 +1073,23 @@ html[data-llega="lista"] .cotiza-mesa::before {
   font-size: 0.9375rem;
 }
 
-/* Vacía, no pide que la toquen. */
-.cotiza-barra[data-vacia="true"] b {
+.cotiza-barra strong {
+  display: block;
+  font-family: var(--font-family-oswald);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Un solo botón rojo a la vez: vacía no pide que la toquen, y con un paquete sin agregar lo que sigue es agregarlo. */
+.cotiza-barra[data-vacia="true"] b,
+.cotiza:has(.ajustes-total:not([data-igual])) .cotiza-barra b {
   border-color: rgb(255 255 255 / 0.5);
   background: transparent;
+}
+
+.cotiza:has(.ajustes-total:not([data-igual])) .cotiza-barra :is(i, strong) {
+  display: none;
 }
 
 .cotiza-barra.foco-claro:focus-visible {
@@ -1326,246 +1310,275 @@ html[data-llega="lista"] .cotiza-mesa::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* ——— Entrada: dos hojas sobre la mesa azul, una por cada forma de comprar ——— */
+/* ——— Entrada: las dos formas de comprar, con lo que se puede escoger ya a la vista ——— */
 
-.entrada {
-  padding: 1rem 1rem 2rem;
-  background: var(--azul);
-  color: #fff;
+.cotiza[data-entrada] {
+  background: #fff;
 }
 
-.entrada-titulo {
-  max-width: 72rem;
-  margin: 0 auto 0.875rem;
+.entrada {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem 2rem;
 }
 
 .entrada-titulo h1 {
-  font-size: clamp(1.75rem, 7.5vw, 3.25rem);
+  font-size: clamp(1.875rem, 8vw, 3.5rem);
 }
 
 .entrada-titulo p {
-  max-width: 60ch;
-  margin-top: 0.5rem;
-  color: rgb(255 255 255 / 0.88);
+  max-width: 62ch;
+  margin-top: 0.375rem;
+  color: var(--texto);
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 .entrada-seguir {
-  color: #fff;
+  color: var(--medio);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 
-.entrada-hojas {
+.entrada-formas {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
-  max-width: 72rem;
-  margin-inline: auto;
+  margin-top: 1rem;
 }
 
-.entrada-hoja {
+.entrada-formas > section {
   display: flex;
   flex-direction: column;
-  padding: 0.75rem 1rem 0.875rem;
-  background: #fff;
-  color: var(--azul);
-  box-shadow: 0 2px 3px rgb(0 0 0 / 0.2), 0 28px 48px -20px rgb(0 0 0 / 0.6);
+  padding: 1rem;
+  background: var(--mesa);
 }
 
-.entrada-cabeza {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.entrada-cabeza > span {
-  flex: none;
-  color: var(--texto);
-  font-size: 0.9375rem;
-}
-
-.entrada-cabeza b {
-  color: var(--azul);
-  font-family: var(--font-family-oswald);
-  font-size: 1.25rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.entrada-hoja h2 {
+.entrada-formas h2 {
   font-size: 1.625rem;
 }
 
-.entrada-hoja > p {
+.entrada-formas p {
   margin-top: 0.25rem;
   color: var(--texto);
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
-.entrada-lista {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  padding-block: 0.5rem;
-  border-block: 1px solid var(--linea);
+.entrada-buscador form {
+  position: relative;
+  display: flex;
+  margin-top: 0.75rem;
 }
 
-.entrada-columnas,
-.entrada-renglon > span:nth-child(2) {
+.entrada-buscador input {
+  flex: 1;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0 0.5rem 0 2.875rem;
+  border: 1.5px solid #6B7A90;
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  background: #fff;
+  font-size: 1.0625rem;
+}
+
+.entrada-buscador input::placeholder {
+  color: #5A6678;
+  opacity: 1;
+}
+
+.entrada-buscador input::-webkit-search-cancel-button {
   display: none;
 }
 
-.entrada-renglon {
-  display: grid;
-  justify-items: center;
-  gap: 0.375rem;
-  text-align: center;
+.entrada-buscador input:focus-visible {
+  outline: 3px solid #8FAEDD;
+  outline-offset: 0;
 }
 
-.entrada-renglon .cotiza-foto {
-  width: 3.25rem;
-}
-
-.entrada-precio {
-  color: var(--texto);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.entrada-hoja:last-child .entrada-precio {
-  color: var(--azul);
-  font-weight: 700;
-}
-
-.entrada-pie {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.625rem;
-  color: var(--texto);
-}
-
-.entrada-pie b {
-  display: grid;
-  flex: 1;
-  place-items: center;
-  white-space: nowrap;
-  min-height: 2.75rem;
+.entrada-buscador button {
   padding: 0 1.125rem;
-  border: 1px solid var(--rojo);
-  border-radius: 4px;
-  background: var(--rojo);
+  border-radius: 0 4px 4px 0;
+  background: var(--azul);
   color: #fff;
+  font-weight: 700;
   transition: background-color 0.15s;
 }
 
-/* Un solo botón rojo: el del catálogo completo. */
-.entrada-hoja:last-child .entrada-pie b {
-  border-color: var(--azul);
+.entrada-buscador button:hover {
+  background: var(--medio);
+}
+
+.entrada-opciones {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.entrada-opciones a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.5rem 0.25rem 0.625rem;
+  border-radius: 4px;
   background: #fff;
-  color: var(--azul);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.entrada-opciones :is(.plano, .cotiza-foto) {
+  width: 100%;
+  margin: auto;
+}
+
+.entrada-opciones .plano {
+  width: calc(100% - 0.75rem);
+}
+
+.entrada-opciones .cotiza-foto {
+  max-width: 5rem;
+}
+
+.entrada-opciones b {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.entrada-opciones a > span:last-child {
+  color: var(--texto);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* En los celulares más angostos no caben tres nombres al lado: van uno por renglón. */
+@media (max-width: 359px) {
+  .entrada-opciones {
+    grid-template-columns: 1fr;
+  }
+
+  .entrada-opciones a {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    align-content: center;
+    gap: 0 0.75rem;
+    padding: 0.375rem 0.75rem;
+    text-align: left;
+  }
+
+  .entrada-opciones a > :first-child {
+    grid-row: 1 / 3;
+  }
+
+  .entrada-opciones a > b:last-child {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  .entrada-opciones a > :is(b, span:last-child) {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .entrada-opciones a > .plano {
+    width: 100%;
+  }
+
+  .entrada-opciones a > .cotiza-foto {
+    max-width: 3rem;
+  }
+}
+
+.entrada-ir {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  border: 1.5px solid var(--azul);
+  border-radius: 4px;
+  font-weight: 700;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.entrada-ir:hover {
+  background: var(--azul);
+  color: #fff;
+}
+
+/* Un solo botón rojo: el de los paquetes, que ya tienen precio. */
+.entrada-formas > section:first-child .entrada-ir {
+  border-color: var(--rojo);
+  background: var(--rojo);
+  color: #fff;
+}
+
+.entrada-formas > section:first-child .entrada-ir:hover {
+  background: #A02128;
 }
 
 /* ——— Tableta y computador ——— */
 
 @media (min-width: 700px) {
-  .cotiza,
-  .tienda-encabezado,
-  .cotiza-titulo {
+  .cotiza {
     --margen: 1.5rem;
   }
 
-  .tienda-encabezado,
+  .tienda-modos,
   .cotiza-titulo,
   .cotiza-buscador {
     padding-inline: 1.5rem;
   }
 
   .entrada {
-    min-height: calc(100dvh - 4rem);
-    padding: clamp(1.5rem, 5vh, 3.5rem) 1.5rem 4rem;
+    padding: clamp(1.25rem, 4.5vh, 3rem) 1.5rem 4rem;
   }
 
-  .entrada-titulo {
-    margin-bottom: 2rem;
-  }
-
-  .entrada-hojas {
-    grid-template-columns: 1fr 1fr;
+  .entrada-formas {
     gap: 1.5rem;
+    margin-top: clamp(1rem, 3vh, 2rem);
   }
 
-  .entrada-hoja {
-    padding: 1.75rem 1.75rem 1.5rem;
+  .entrada-formas > section {
+    padding: clamp(1rem, 3vh, 1.75rem) 1.75rem 1.75rem;
   }
 
-  .entrada-hoja h2 {
-    font-size: clamp(1.25rem, 2.9vw, 2.5rem);
+  .entrada-formas h2 {
+    font-size: clamp(1.5rem, 2.9vw, 2.25rem);
   }
 
-  .entrada-hoja > p {
-    min-height: 2.9em;
-    font-size: 1.0625rem;
-  }
-
-  .entrada-lista {
-    grid-template-columns: 1fr;
-    gap: 0;
+  .entrada-opciones {
+    gap: 0.75rem;
     margin-top: 1rem;
-    padding: 0;
-    border-block: 0;
   }
 
-  .entrada-columnas {
-    display: flex;
-    justify-content: space-between;
-    padding-bottom: 0.375rem;
-    border-bottom: 3px solid var(--azul);
-    color: var(--texto);
-    font-size: 0.9375rem;
+  .entrada-opciones a {
+    padding: 0.75rem 0.5rem 0.875rem;
   }
 
-  .entrada-renglon {
-    grid-template-columns: 5.25rem minmax(0, 1fr) auto;
-    align-items: center;
-    justify-items: start;
-    gap: 1rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--linea);
-    text-align: left;
-    font-size: 1.0625rem;
+  .entrada-opciones .cotiza-foto {
+    max-width: 7.5rem;
   }
 
-  .entrada-renglon > span:nth-child(2) {
-    display: block;
+  .entrada-opciones b {
+    font-size: clamp(0.875rem, 1.3vw, 1.0625rem);
   }
 
-  .entrada-renglon .cotiza-foto {
-    width: 5.25rem;
+  .entrada-opciones a > span:last-child {
+    font-size: clamp(0.875rem, 1.2vw, 1rem);
   }
 
-  .entrada-precio {
-    font-size: 1.0625rem;
+  .entrada-formas > section:first-child b {
+    font-family: var(--font-family-oswald);
+    font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+    font-weight: 500;
   }
 
-  .entrada-pie {
-    margin-top: auto;
-    padding-top: 1.25rem;
-  }
-
-  .entrada-cabeza b {
-    font-size: clamp(1.25rem, 2.9vw, 2.5rem);
-  }
-
-  .entrada-pie b {
-    min-height: 3.25rem;
-    padding: 0 1.5rem;
-    font-size: 1.0625rem;
+  .entrada-ir {
+    min-height: 3rem;
+    margin-top: 1rem;
   }
 
   .cotiza-mesa {
@@ -1749,11 +1762,11 @@ html[data-llega="lista"] .cotiza-mesa::before {
     align-items: start;
   }
 
-  .tienda-encabezado,
   .tienda-marco {
     padding-inline: max(1.5rem, calc((100vw - 100rem) / 2 + 1.5rem));
   }
 
+  .tienda-modos,
   .cotiza-titulo,
   .cotiza-buscador,
   .cotiza-mesa {
@@ -1768,7 +1781,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
     display: none;
   }
 
-  /* La hoja se apoya sobre la franja azul y acompaña al bajar. */
+  /* La hoja se apoya sobre la franja y acompaña al bajar. */
   .cotiza-lado {
     display: block;
     position: sticky;
@@ -1792,6 +1805,600 @@ html[data-llega="lista"] .cotiza-mesa::before {
 
   .cotiza-lado .hoja-linea input {
     height: 2.375rem;
+  }
+}
+
+/* ——— Paquetes instalados: el plano sobre la franja blanca y los ajustes en la lámina ——— */
+
+.paquetes-cabeza {
+  padding-bottom: 1.5rem;
+}
+
+.paquetes-lugares {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+
+.paquetes-lugares button {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  min-height: 2.75rem;
+  border: 1.5px solid #6B7A90;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.paquetes-lugares button:hover {
+  border-color: var(--azul);
+}
+
+.paquetes-lugares button[aria-pressed="true"] {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: #fff;
+}
+
+.paquetes-escoger {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.plano {
+  position: relative;
+  aspect-ratio: 600 / 420;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.plano svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.plano text {
+  fill: var(--azul);
+  font-family: var(--font-family-lato);
+  font-size: 19px;
+  text-anchor: middle;
+}
+
+.plano-muros {
+  stroke: var(--azul);
+  stroke-width: 6;
+  stroke-linecap: square;
+}
+
+.plano-finos {
+  stroke: #8CA3C4;
+  stroke-width: 1.5;
+}
+
+.plano-cuarto {
+  fill: #4A90E2;
+  opacity: 0.1;
+}
+
+.plano-giro {
+  stroke: var(--medio);
+  stroke-width: 2.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.plano-vista {
+  opacity: 0;
+}
+
+.plano-vista[data-puesta] {
+  opacity: 1;
+}
+
+.plano-punto {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1.5px dashed var(--medio);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--medio);
+  font-size: 1.25rem;
+  line-height: 1;
+  translate: -50% -50%;
+}
+
+.plano-punto:hover {
+  border-style: solid;
+  background: #E3ECF8;
+}
+
+.plano-punto[aria-pressed="true"] {
+  border: 2px solid #fff;
+  background: var(--rojo);
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(10 35 66 / 0.35);
+}
+
+.plano-punto[aria-pressed="true"]:hover {
+  background: #A02128;
+}
+
+.plano-punto svg {
+  width: 1.375rem;
+}
+
+/* En la entrada: solo el dibujo, con los trazos más gruesos porque es pequeño. */
+.plano[data-chico] .plano-muros {
+  stroke-width: 11;
+}
+
+.plano[data-chico] .plano-finos {
+  stroke-width: 3;
+}
+
+.plano[data-chico] .plano-giro {
+  display: none;
+}
+
+.plano-marca {
+  fill: var(--rojo);
+  stroke: #fff;
+  stroke-width: 6;
+}
+
+.paquetes-lista {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.paquetes-lista label,
+.paquetes-medida {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1.5px solid var(--linea);
+  border-radius: 4px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.paquetes-lista label {
+  padding-left: 2.875rem;
+}
+
+.cotiza input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.paquetes-lista label > span > span {
+  color: var(--texto);
+}
+
+.paquetes-lista label > span > :is(b, span) {
+  display: block;
+}
+
+.paquetes-lista label > span > b {
+  font-family: var(--font-family-oswald);
+  font-size: 1.1875rem;
+  font-weight: 500;
+}
+
+.paquetes-lista label > span > span {
+  font-size: 0.9375rem;
+}
+
+.paquetes-lista label > b {
+  flex: none;
+  font-family: var(--font-family-oswald);
+  font-size: 1.375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.paquetes-lista label:has(:focus-visible) {
+  outline: 3px solid var(--medio);
+  outline-offset: 2px;
+}
+
+.paquetes-medida {
+  display: block;
+  margin-top: 0.5rem;
+  border-color: transparent;
+  padding-block: 0.5rem;
+  color: var(--texto);
+  font-size: 0.9375rem;
+  cursor: default;
+}
+
+.paquetes-medida[data-escogido] {
+  border-color: var(--azul);
+  background: #F3F6FA;
+  color: var(--azul);
+}
+
+.paquetes-medida b {
+  margin-right: 0.25rem;
+}
+
+.cotiza-mesa > section + section {
+  margin-top: 1rem;
+}
+
+.ajustes {
+  position: relative;
+  padding-top: 1rem;
+}
+
+.ajustes fieldset {
+  min-width: 0;
+  padding-bottom: 1.25rem;
+}
+
+.ajustes legend,
+.ajustes h3,
+.paquetes-claro h3 {
+  padding: 0 var(--margen) 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ajustes legend span {
+  color: var(--texto);
+  font-weight: 400;
+}
+
+.ajustes legend span::before {
+  content: "para ";
+}
+
+.ajustes fieldset > div {
+  border-top: 1px solid var(--linea);
+}
+
+.ajustes label {
+  position: relative;
+  cursor: pointer;
+  border-bottom: 1px solid var(--linea);
+}
+
+.ajustes-camaras label {
+  display: grid;
+  grid-template: "foto datos" auto "foto precio" auto / 5.5rem minmax(0, 1fr);
+  gap: 0 0.875rem;
+  padding: 0.75rem var(--margen);
+}
+
+.ajustes-camaras img {
+  grid-area: foto;
+  width: 5.5rem;
+  mix-blend-mode: multiply;
+}
+
+.ajustes-datos {
+  grid-area: datos;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.ajustes-datos > * {
+  display: block;
+}
+
+.ajustes-datos > b {
+  font-size: 1.0625rem;
+}
+
+.ajustes-datos > span {
+  color: var(--texto);
+}
+
+.ajustes-datos > .ajustes-ideal {
+  margin-bottom: 0.25rem;
+  color: var(--azul);
+}
+
+.ajustes-camaras .cotiza-precio {
+  grid-area: precio;
+}
+
+/* La marca de lo escogido: el mismo punto rojo que la cámara tiene en el plano. */
+:is(.ajustes, .paquetes-lista) label::before {
+  content: "";
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid #6B7A90;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.ajustes label::before {
+  top: 0.75rem;
+  right: var(--margen);
+}
+
+.paquetes-lista label::before {
+  top: 0.8125rem;
+  left: 0.875rem;
+}
+
+:is(.ajustes, .paquetes-lista) label:has(:checked) {
+  background: #F3F6FA;
+}
+
+.paquetes-lista label:has(:checked) {
+  border-color: var(--azul);
+}
+
+:is(.ajustes, .paquetes-lista) label:hover::before {
+  border-color: var(--azul);
+}
+
+:is(.ajustes, .paquetes-lista) label:has(:checked)::before {
+  border: 5px solid var(--rojo);
+}
+
+.ajustes label:has(:focus-visible) {
+  outline: 3px solid var(--medio);
+  outline-offset: -3px;
+}
+
+.ajustes-memoria label {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem calc(var(--margen) + 2rem) 0.75rem var(--margen);
+}
+
+.ajustes-memoria label > span:last-child {
+  color: var(--texto);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.ajustes-toma {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 0 var(--margen) 1.25rem;
+}
+
+.ajustes-toma h3 {
+  padding-inline: 0;
+  padding-bottom: 0.25rem;
+}
+
+.ajustes-toma p {
+  max-width: 62ch;
+  color: var(--texto);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.ajustes-toma output {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El total acompaña mientras se ajusta. En celular va encima de la barra de la hoja. */
+.ajustes-total {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem var(--margen);
+  border-top: 3px solid var(--azul);
+  background: #fff;
+  box-shadow: 0 -10px 24px -14px rgb(10 35 66 / 0.45);
+}
+
+/* Lo enfocado con el teclado nunca queda debajo del total (ni de la barra, en celular). */
+html:has(.ajustes-total) {
+  scroll-padding-bottom: 6.5rem;
+}
+
+.cotiza-mesa:has(> .ajustes) {
+  padding-bottom: 2rem;
+}
+
+.cotiza:has(.ajustes-total) .cotiza-barra[data-sin] {
+  display: none;
+}
+
+/* En celular, lo que ya está en la hoja se ve en la barra: una sola a la vez. */
+@media (max-width: 1059px) {
+  .ajustes-total[data-igual] {
+    display: none;
+  }
+
+  html:has(.ajustes-total):has(.cotiza-barra:not([data-sin])) {
+    scroll-padding-bottom: 11rem;
+  }
+
+  .cotiza:has(.cotiza-barra:not([data-sin])) .ajustes-total {
+    bottom: calc(4.0625rem + env(safe-area-inset-bottom));
+  }
+}
+
+.ajustes-total p {
+  line-height: 1.25;
+}
+
+.ajustes-total p > span {
+  display: block;
+  color: var(--texto);
+  font-size: 0.875rem;
+}
+
+.ajustes-total p > b {
+  font-family: var(--font-family-oswald);
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ajustes-total .cotiza-agregar {
+  flex: none;
+  min-height: 3rem;
+  border-color: var(--rojo);
+  background: var(--rojo);
+  color: #fff;
+  font-size: 1rem;
+}
+
+.ajustes-total .cotiza-agregar:hover {
+  background: #A02128;
+}
+
+.ajustes-total .cotiza-agregar[aria-disabled="true"] {
+  border-color: var(--linea);
+  background: var(--mesa);
+  color: var(--azul);
+  cursor: default;
+}
+
+.paquetes-claro,
+.paquetes-grande {
+  padding: 1rem 0 1.25rem;
+}
+
+.paquetes-claro > div {
+  display: grid;
+  gap: 1rem;
+}
+
+.paquetes-claro ul {
+  padding: 0 var(--margen);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.paquetes-claro li + li {
+  margin-top: 0.375rem;
+}
+
+.paquetes-claro a,
+.cotiza-con-precio a {
+  color: var(--medio);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.paquetes-claro > p {
+  padding: 0 var(--margen);
+}
+
+.paquetes-grande {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.paquetes-grande p {
+  max-width: 62ch;
+  padding: 0 var(--margen);
+  line-height: 1.5;
+}
+
+.paquetes-grande > button {
+  margin: 0 var(--margen);
+}
+
+.cotiza-con-precio {
+  padding: 1rem var(--margen);
+  border-top: 1px solid var(--linea);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.cotiza-con-precio a {
+  font-weight: 700;
+}
+
+@media (min-width: 700px) {
+  .paquetes-lugares button {
+    flex: none;
+    padding: 0 1.5rem;
+  }
+
+  .paquetes-escoger {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .ajustes-camaras > div,
+  .ajustes-memoria > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .ajustes label {
+    border-bottom: 0;
+  }
+
+  .ajustes label + label {
+    border-left: 1px solid var(--linea);
+  }
+
+  .ajustes-camaras label {
+    grid-template: "foto" auto "datos" 1fr "precio" auto / minmax(0, 1fr);
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1rem 1.125rem;
+  }
+
+  .ajustes-camaras img {
+    width: 9rem;
+    justify-self: center;
+  }
+
+  .ajustes-toma {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .ajustes-total {
+    justify-content: flex-end;
+    gap: 1.5rem;
+  }
+
+  .ajustes-total p {
+    text-align: right;
+  }
+
+  .paquetes-claro > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .paquetes-grande {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
 }
 
@@ -1853,28 +2460,41 @@ html[data-llega="lista"] .cotiza-mesa::before {
   view-transition-name: filtro;
 }
 
-.tienda-encabezado {
-  view-transition-name: encabezado;
+.cotiza-buscador {
+  view-transition-name: buscador;
 }
 
-.tienda-logo {
-  view-transition-name: logo;
+/* La caja de la entrada sube y pasa a ser la del catálogo. */
+.cotiza-buscador form {
+  view-transition-name: caja;
 }
 
 .tienda-modos {
   view-transition-name: modos;
 }
 
-.tienda-volver {
-  view-transition-name: volver;
+.paquetes-lugares {
+  view-transition-name: lugares;
 }
 
-.cotiza-buscador {
-  view-transition-name: buscador;
+.ajustes-total {
+  view-transition-name: total;
+}
+
+.entrada-titulo {
+  view-transition-name: entrada-titulo;
+}
+
+.entrada-formas > section {
+  view-transition-name: entrada-paquetes;
+}
+
+.entrada-formas > section + section {
+  view-transition-name: entrada-producto;
 }
 
 ::view-transition-group(*) {
-  animation-duration: 0.36s;
+  animation-duration: 0.42s;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -1882,7 +2502,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
    navegador suma las dos imágenes y quema los colores; por eso va uno propio. */
 ::view-transition-old(*) {
   z-index: 1;
-  animation: aparece 0.12s ease-out reverse both;
+  animation: aparece 0.2s ease-in-out reverse both;
 }
 
 ::view-transition-new(*) {
@@ -1891,16 +2511,22 @@ html[data-llega="lista"] .cotiza-mesa::before {
 
 /* Lo que sale se va antes de que entre lo nuevo: cada zona tiene su nombre ("zona-…") y nunca se leen encimadas. */
 ::view-transition-old(*):only-child {
-  animation: aparece 0.08s ease-in reverse both;
+  animation: aparece 0.14s ease-in reverse both;
 }
 
 ::view-transition-new(*):only-child {
-  animation: aparece 0.18s 0.06s ease-out both;
+  animation: aparece 0.28s 0.1s ease-out both;
 }
 
-/* De atrás hacia adelante: la hoja, el velo, la ficha, la foto que viaja hacia ella y la hoja abierta en celular. */
+/* De atrás hacia adelante: el encabezado y lo que viaja, el velo, la ficha, la foto que va hacia ella y la hoja abierta en celular. */
+::view-transition-group(encabezado),
 ::view-transition-group(hoja),
-::view-transition-group(foto-categoria) {
+::view-transition-group(foto-categoria),
+::view-transition-group(plano-apartamento),
+::view-transition-group(plano-casa),
+::view-transition-group(plano-negocio),
+::view-transition-group(caja),
+::view-transition-group(total) {
   z-index: 1;
 }
 
@@ -1920,23 +2546,18 @@ html[data-llega="lista"] .cotiza-mesa::before {
   z-index: 5;
 }
 
-/* La franja azul está desde el primer cuadro: si apareciera de a poco, se vería gris. */
-::view-transition-new(zona-entrada):only-child,
-::view-transition-new(zona-titulo-cotizar):only-child,
-::view-transition-new(zona-titulo-con-precio):only-child,
-::view-transition-new(buscador):only-child {
-  animation: none;
+/* El menú abierto del celular se recoge en el encabezado, sin estirarse. */
+::view-transition-old(encabezado),
+::view-transition-new(encabezado) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  overflow: clip;
 }
 
-::view-transition-old(logo) {
-  display: none;
-}
-
-::view-transition-new(logo) {
-  animation: none;
-}
-
-/* La hoja cambia de tamaño sin estirar lo escrito. */
+/* La hoja y la caja del buscador cambian de tamaño sin estirar lo escrito. */
+::view-transition-old(caja),
+::view-transition-new(caja),
 ::view-transition-old(hoja),
 ::view-transition-new(hoja) {
   height: 100%;
@@ -1963,8 +2584,34 @@ html[data-llega="lista"] .cotiza-mesa::before {
     animation: baja 0.24s cubic-bezier(0.4, 0, 0.9, 0.5) both;
   }
 
-  .cotiza :is(.cotiza-agregar, .hoja-enviar, .cotiza-mas button, .cotiza-fichas button, .cotiza-barra b, .entrada-pie b):active {
+  .cotiza :is(.cotiza-agregar, .hoja-enviar, .cotiza-mas button, .cotiza-fichas button, .cotiza-barra b, .entrada-ir, .entrada-buscador button, .paquetes-lugares button):active {
     transform: scale(0.97);
+  }
+
+  /* La cámara se enciende: lo que ve se abre desde ella. */
+  .plano-vista {
+    transition: opacity 0.2s ease-out;
+  }
+
+  .plano-luz {
+    transition: transform 0.42s var(--sale), d 0.3s var(--sale);
+    transform: scale(0.2);
+  }
+
+  .plano-vista[data-puesta] .plano-luz {
+    transform: none;
+  }
+
+  .plano-punto {
+    transition: background-color 0.15s;
+  }
+
+  .plano-punto:active {
+    transform: scale(0.92);
+  }
+
+  .plano-punto svg {
+    animation: prende 0.26s var(--sale);
   }
 
   .cotiza-producto .cotiza-foto img[data-aparece] {
@@ -1984,31 +2631,38 @@ html[data-llega="lista"] .cotiza-mesa::before {
     --desde: -14%;
   }
 
-  /* Entrada: cada hoja cae en la mesa y se escriben sus renglones. Es la única secuencia que corre sola, y solo la primera vez. */
-  .entrada-hoja {
-    transition: transform 0.28s var(--sale);
+  /* Del inicio a la tienda: el encabezado no se mueve, lo de antes se desvanece y la entrada sube despacio, una parte tras otra. */
+  ::view-transition-old(inicio):only-child {
+    animation: aparece 0.22s ease-in-out reverse both;
   }
 
-  .entrada[data-primera] .entrada-hoja {
-    animation: hoja-cae 0.42s var(--sale) backwards;
+  ::view-transition-new(entrada-titulo):only-child,
+  ::view-transition-new(entrada-paquetes):only-child,
+  ::view-transition-new(entrada-producto):only-child {
+    animation: llega 0.6s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .entrada[data-primera] .entrada-hoja:nth-child(2) {
-    animation-delay: 0.07s;
+  ::view-transition-new(entrada-paquetes):only-child {
+    animation-delay: 0.24s;
   }
 
-  .entrada[data-primera] .entrada-renglon {
-    animation: se-escribe 0.38s var(--sale) backwards;
-    animation-delay: calc(0.2s + var(--turno) * 0.09s);
+  ::view-transition-new(entrada-producto):only-child {
+    animation-delay: 0.31s;
   }
 
-  .entrada[data-primera] .entrada-hoja:nth-child(2) .entrada-renglon {
-    animation-delay: calc(0.27s + var(--turno) * 0.09s);
+  @media (max-width: 1059px) {
+    ::view-transition-new(hoja):only-child {
+      animation: asoma 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+    }
   }
 
-  .entrada-renglon .cotiza-foto {
-    transition: transform 0.32s var(--sale);
-    transition-delay: calc(var(--turno) * 0.03s);
+  .entrada-opciones a {
+    transition: box-shadow 0.2s;
+  }
+
+  /* La barra del total sube desde el borde: si apareciera de a poco, se leería encima de la lista. */
+  ::view-transition-new(total):only-child {
+    animation: asoma 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -2021,25 +2675,11 @@ html[data-llega="lista"] .cotiza-mesa::before {
     .cotiza-producto:hover .cotiza-foto {
       transform: scale(1.06);
     }
-
-    /* La hoja que se va a tomar se levanta de la mesa; la otra espera. */
-    .entrada-hoja:hover {
-      transform: translateY(-0.5rem);
-    }
-
-    .entrada-hoja:hover .entrada-renglon .cotiza-foto {
-      transform: translateX(0.375rem) scale(1.08);
-    }
   }
 }
 
-.entrada-hoja:hover .entrada-pie b {
-  background: #A02128;
-}
-
-.entrada-hoja:last-child:hover .entrada-pie b {
-  background: var(--azul);
-  color: #fff;
+.entrada-opciones a:hover {
+  box-shadow: 0 0 0 2px var(--medio);
 }
 
 /* Con movimiento reducido no se desplaza nada: solo un cambio suave. */
@@ -2062,35 +2702,20 @@ html[data-llega="lista"] .cotiza-mesa::before {
   from { opacity: 0; }
 }
 
+@keyframes prende {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
 @keyframes pasa {
   from { transform: translateX(var(--desde, 14%)); opacity: 0; }
 }
 
-@keyframes hoja-cae {
-  from { transform: translateY(1.5rem); opacity: 0; }
+@keyframes asoma {
+  from { transform: translateY(100%); }
 }
 
-@keyframes se-escribe {
-  from { clip-path: inset(0 100% 0 0); }
-}
-
-/* Portátiles de colegio (1280x720 y 1366x768): los dos botones a la vista. */
-@media (min-width: 700px) and (max-height: 800px) {
-  .entrada {
-    padding-block: 1.25rem 2rem;
-  }
-
-  .entrada-titulo {
-    margin-bottom: 0.75rem;
-  }
-
-  .entrada-hoja {
-    padding-block: 1.25rem 1rem;
-  }
-
-  .entrada-renglon .cotiza-foto {
-    width: 4rem;
-  }
+@keyframes llega {
+  from { transform: translateY(1.25rem); opacity: 0; }
 }
 
 @media (min-width: 1060px) and (max-height: 800px) {
@@ -2103,22 +2728,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
   }
 }
 
-@media (min-width: 900px) {
-  .entrada-hojas {
-    grid-template-columns: 1.35fr 1fr;
-  }
-}
-
 @media (max-width: 379px) {
-  .entrada-hoja h2,
-  .entrada-cabeza b {
-    font-size: 1.1875rem;
-  }
-
-  .entrada-cabeza {
-    gap: 0.5rem;
-  }
-
   .cotiza-barra i {
     display: none;
   }
@@ -2131,4 +2741,22 @@ html[data-llega="lista"] .cotiza-mesa::before {
 
 .cotiza-categorias li:first-child img {
   scale: 1.2;
+}
+
+@media (min-width: 768px) {
+  .cotiza {
+    padding-top: 5rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .entrada-formas {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 700px) and (max-width: 899px) {
+  .entrada-opciones .plano {
+    max-width: 11rem;
+  }
 }

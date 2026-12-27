@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react"
 import { enPesos, porIdConPrecio, precioDe } from "../../data/conPrecio"
-import { aMano, enlaceWhatsApp, hoja, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
+import { aMano, enlaceWhatsApp, hoja, lugaresDe, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
 import { destacar, quitar } from "../../lib/movimiento"
 import Imagen from "../common/Imagen"
 import Cifra from "../tienda/Cifra"
@@ -14,7 +14,7 @@ function Mini({ renglon }) {
   const [fallo, setFallo] = useState(false)
   return (
     <span className="hoja-mini">
-      {conPrecio ? (
+      {conPrecio?.foto ? (
         <Imagen nombre={conPrecio.foto} sizes="48px" alt="" />
       ) : renglon.foto && !fallo ? (
         <img src={renglon.foto} alt="" width="48" height="48" onError={() => setFallo(true)} />
@@ -122,7 +122,7 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
                 <Mini renglon={r} />
                 <div>
                   <span className="hoja-nombre">{r.nombre}</span>
-                  <span className="cotiza-ref">{aMano(r) ? "Escrito por ti" : r.opcion || [r.marca, r.ref].filter(Boolean).join(" ")}</span>
+                  <span className="cotiza-ref">{aMano(r) ? "Escrito por ti" : [r.opcion, lugaresDe(r)].filter(Boolean).join(", ") || [r.marca, r.ref].filter(Boolean).join(" ")}</span>
                 </div>
                 <div className="hoja-cuentas">
                   <Cantidad id={r.id} cantidad={r.cantidad} nombre={r.nombre} minimo={1} />

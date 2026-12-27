@@ -11,7 +11,7 @@ export default function Portfolio() {
           <h2 id="club-titulo">Jugamos limpio, conectamos mejor</h2>
           <p>
             Los maestros del torneo Sergio Enrique Cortés tienen 10&nbsp;% de descuento en nuestra{" "}
-            <Link to="/tienda">tienda</Link>.
+            <Link to="/tienda" viewTransition>tienda</Link>.
           </p>
         </div>
       </div>

@@ -6,15 +6,16 @@ import Ficha from "../components/cotizador/Ficha"
 import FotoCategoria from "../components/cotizador/FotoCategoria"
 import Portada from "../components/cotizador/Portada"
 import Producto from "../components/cotizador/Producto"
+import Lupa from "../components/tienda/Lupa"
 import useEncima, { useParametros } from "../hooks/useEncima"
-import { buscar, cargarCatalogo, categorias, enMiles } from "../lib/catalogo"
+import { buscar, cargarCatalogo, categorias, CON_PRECIO, enMiles } from "../lib/catalogo"
 import { hoja, leerLista } from "../lib/cotizacion"
 import { destacar } from "../lib/movimiento"
 
 const POR_TANDA = 24
 const tandas = new Map() // cuántos se habían mostrado en cada vista: al volver siguen ahí
 
-// "Arma tu cotización": todos los productos, sin precio.
+// "Busca un producto": todo el catálogo, sin precio, y los pocos que lo tienen a la vista.
 export default function Cotizar() {
   const renglones = useOutletContext()
   const [p, setParametros, listo] = useParametros()
@@ -29,7 +30,7 @@ export default function Cotizar() {
   const t = p.get("t") ?? ""
   const m = p.get("m") ?? ""
   const q = p.get("q") ?? ""
-  const ver = Number(valor) || 0
+  const ver = Number(valor) || valor
   const lista = p.get("lista")
 
   const [escrito, setEscrito] = useState("")
@@ -158,17 +159,19 @@ export default function Cotizar() {
   return (
     <>
       <SEO
-        title="Arma tu cotización de tecnología | Ingecotol Ltda"
+        title="Busca un producto y arma tu cotización | Ingecotol Ltda"
         description="Escoge cámaras, redes, computadores, sonido, UPS y material eléctrico, arma tu lista y envíala por WhatsApp. Te respondemos con precios. Ibagué, Tolima."
         ruta="/tienda/cotizar"
       />
       <main>
-        <div className="cotiza-titulo" data-corto={!enPortada || undefined} style={{ viewTransitionName: enPortada ? "zona-titulo-cotizar" : "none" }}>
-          <h1 tabIndex={-1}>Arma tu cotización</h1>
-          <p>Busca lo que necesitas y agrégalo a tu hoja. La envías por WhatsApp y te respondemos con precios y existencias. Pedirla no te compromete a comprar.</p>
+        <h1 tabIndex={-1} className="sr-only">
+          Busca un producto
+        </h1>
+        <div className="cotiza-titulo" data-corto={!enPortada || undefined}>
+          <p style={{ viewTransitionName: enPortada ? "zona-titulo-cotizar" : "none" }}>Agrega a tu hoja lo que necesitas y envíala por WhatsApp: te respondemos con precios y existencias. Pedirla no te compromete a comprar.</p>
         </div>
 
-        <search className="cotiza-buscador foco-claro">
+        <search className="cotiza-buscador">
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -176,10 +179,7 @@ export default function Cotizar() {
               if (matchMedia("(pointer: coarse)").matches) e.currentTarget.querySelector("input").blur(), inicio.current.focus({ preventScroll: true }) // guarda el teclado del celular
             }}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-4-4" />
-            </svg>
+            <Lupa />
             <input
               type="search"
               value={escrito}
@@ -240,7 +240,7 @@ export default function Cotizar() {
                   </a>
                 </p>
                 <div className="cotiza-cabeza">
-                  {categoria && !q && <FotoCategoria id={c} viaja />}
+                  {categoria && !q && c !== CON_PRECIO && <FotoCategoria id={c} viaja />}
                   <h2 id="resultados-titulo" tabIndex={-1}>{titulo}</h2>
                 </div>
 
@@ -255,7 +255,7 @@ export default function Cotizar() {
                       {q && !c && vista.porCategoria.size > 1 && (
                         <Fichas nombre="Categoría" elegida={c} alElegir={(id) => filtrar({ c: id, t: "", m: "" })} opciones={categorias.filter((x) => vista.porCategoria.has(x.id)).map((x) => [x.id, x.nombre, vista.porCategoria.get(x.id)]).sort((a, b) => b[2] - a[2])} />
                       )}
-                      {categoria && (
+                      {categoria && (q || categoria.tipos.length > 0) && (
                         <Fichas
                           nombre="Tipo"
                           elegida={t}
@@ -317,7 +317,7 @@ export default function Cotizar() {
         </div>
       </main>
 
-      {ver > 0 && !catalogo && !fallo && (
+      {ver && !catalogo && !fallo && (
         <div className="cotiza-fondo">
           <p className="cotiza-abriendo" role="status">
             Abriendo el producto…

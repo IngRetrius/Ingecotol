@@ -5,7 +5,7 @@ const NoEncontrada = lazy(() => import("../pages/NotFound"))
 
 const pagina = (cargar) => () => cargar().then((modulo) => ({ Component: modulo.default }))
 
-// Cada página se descarga aparte, solo cuando se abre. La dirección vieja /app la redirige vercel.json.
+// Cada página se descarga aparte, solo cuando se abre. Las direcciones viejas (/app, /tienda/con-precio) las redirige vercel.json.
 // Página nueva: agregarla también en PAGINAS (scripts/prerender.js) y en public/sitemap.xml.
 export const rutas = [
   {
@@ -22,8 +22,8 @@ export const rutas = [
       {
         lazy: pagina(() => import("../components/tienda/Marco")),
         children: [
+          { path: "/tienda/paquetes", lazy: pagina(() => import("../pages/Paquetes")) },
           { path: "/tienda/cotizar", lazy: pagina(() => import("../pages/Cotizar")) },
-          { path: "/tienda/con-precio", lazy: pagina(() => import("../pages/ConPrecio")) },
         ],
       },
       { path: "*", lazy: pagina(() => import("../pages/NotFound")) },

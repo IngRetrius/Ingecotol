@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createServer } from 'vite'
@@ -8,12 +9,15 @@ const PAGINAS = [
   ['/', 'index.html', 'src/components/layout/Layout.jsx'],
   ['/tienda', 'tienda.html', 'src/pages/Tienda.jsx'],
   ['/tienda/cotizar', 'tienda/cotizar.html', 'src/pages/Cotizar.jsx', 'src/components/tienda/Marco.jsx'],
-  ['/tienda/con-precio', 'tienda/con-precio.html', 'src/pages/ConPrecio.jsx', 'src/components/tienda/Marco.jsx'],
+  ['/tienda/paquetes', 'tienda/paquetes.html', 'src/pages/Paquetes.jsx', 'src/components/tienda/Marco.jsx'],
   ['/pagina-no-encontrada', '404.html', 'src/pages/NotFound.jsx'],
 ]
 
 // Lo que diga la dirección (?c=, ?q=, ?lista=) se sabe antes de la primera pintada: tienda.css acomoda la página y no salta.
 const AVISO = '<script>{const p=new URLSearchParams(location.search),v=p.get("lista")?"lista":p.get("c")||p.get("q")?"filtro":"";if(v)document.documentElement.dataset.llega=v}</script>'
+
+// El navegador solo corre este código si su huella está en la política de seguridad (vercel.json). Si alguien lo cambia, se avisa aquí.
+const HUELLA = `'sha256-${createHash('sha256').update(AVISO.slice(8, -9)).digest('base64')}'`
 
 // Al terminar de construir, escribe cada página completa en su HTML. Así el texto y la imagen principal se ven
 // sin esperar el JavaScript, y Google y WhatsApp leen el contenido y los datos de cada página.
@@ -26,6 +30,7 @@ export default function prerender() {
       config = final
     },
     async writeBundle({ dir }, paquete) {
+      if (!(await readFile(join(config.root, 'vercel.json'), 'utf8')).includes(HUELLA)) throw new Error(`Falta ${HUELLA} en Content-Security-Policy (vercel.json)`)
       const partes = Object.values(paquete).filter((parte) => parte.type === 'chunk')
       const entrada = partes.find((parte) => parte.isEntry)
       const plantilla = await readFile(join(dir, 'index.html'), 'utf8')

@@ -2,6 +2,11 @@
 // Cada foto tiene una versión "-luz" de 48 px: es el resplandor que deja sobre la pared azul.
 export const WHATSAPP_VENTAS = "573126668483";
 
+// La visita se pide igual desde cualquier botón. El mensaje dice que viene de la página: así se puede contar cuántas salen del sitio.
+export const ENLACE_VISITA = `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(
+  "Hola, vengo de la página web y quiero agendar mi visita gratis en Ibagué."
+)}`;
+
 export const soluciones = [
   {
     id: "educativas",

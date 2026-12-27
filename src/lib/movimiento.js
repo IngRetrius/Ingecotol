@@ -83,6 +83,36 @@ export function agregar(evento, producto, opcion) {
   })
 }
 
+// Un paquete: cada cámara encendida en el plano sale hacia su renglón (o hacia la barra, en celular).
+export function agregarPaquete(renglones, poner) {
+  const puntos = [...document.querySelectorAll('.plano-punto[aria-pressed="true"]')]
+  const salidas = puntos.map((punto) => [punto.getBoundingClientRect(), punto.dataset.donde])
+  const fotos = Object.fromEntries(["interior", "exterior"].map((donde) => [donde, document.querySelector(`input[name="${donde}"]:checked + img`)]))
+  const visible = (el) => el && el.getBoundingClientRect().width > 0
+  const enBarra = conMovimiento() && getComputedStyle(document.querySelector(".cotiza-lado")).display === "none"
+  flushSync(() => {
+    if (enBarra) camino(renglones.length)
+    poner()
+  })
+  renglones.forEach((r) => destacar(r.id))
+  // En celular el botón se quita al agregar: el foco pasa a la barra, que es lo que sigue.
+  if (!document.activeElement.getClientRects().length) document.querySelector(".cotiza-barra").focus({ preventScroll: true })
+  if (!conMovimiento()) return
+  const barra = document.querySelector(".cotiza-barra .cifra")
+  const viajes = salidas.map(([desde, donde], i) => {
+    const id = renglones.find((r) => r.nombre.includes(` de ${donde} `))?.id
+    const destino = enBarra ? barra : [...document.querySelectorAll(`[data-renglon="${id}"] .hoja-mini`)].find(visible)
+    // Si el plano ya no se ve, salen del borde de arriba y no de fuera de la pantalla.
+    const caja = { left: desde.left, top: Math.max(desde.top, 8), width: desde.width, height: desde.height }
+    return destino && fotos[donde] && new Promise((listo) => setTimeout(() => volar(fotos[donde], caja, destino.getBoundingClientRect()).then(listo), i * 70))
+  })
+  Promise.all(viajes).then(() => {
+    if (!enBarra) return
+    camino(-renglones.length)
+    barra.animate([{ transform: "scale(0.8)" }, { transform: "scale(1.12)", offset: 0.45 }, { transform: "none" }], { duration: 260, easing: "ease-out" })
+  })
+}
+
 // El renglón se cierra y los de abajo suben a ocupar su lugar.
 export async function quitar(fila, hacer) {
   if (fila && conMovimiento()) {

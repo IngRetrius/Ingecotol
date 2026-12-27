@@ -1,6 +1,6 @@
 import Header from "./Header";
 import SEO from "../common/SEO";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Home from "../../sections/Home";
 import About from "../../sections/About";
 import Soluciones from "../../sections/Soluciones";
@@ -9,13 +9,25 @@ import Contact from "../../sections/Contact";
 import { ReactLenis } from 'lenis/react'
 import { useEffect } from "react";
 import gsap from "gsap";
+import LlamadoTienda from "../../sections/LlamadoTienda";
 import Portfolio from "../../sections/Portfolio";
+import { adelantarTienda } from "../../lib/adelantar";
 import { useMedidasAlBajar } from "../../hooks/useAlBajar";
 
 export default function Layout() {
   const lenisRef = useRef()
   const mainRef = useRef()
   useMedidasAlBajar(mainRef)
+
+  // El desplazamiento suave es para los enlaces de esta página, no para llegar a ella ni para salir.
+  useLayoutEffect(() => {
+    const raiz = document.documentElement
+    const espera = setTimeout(() => (raiz.dataset.suave = ""), 300)
+    return () => {
+      clearTimeout(espera)
+      delete raiz.dataset.suave
+    }
+  }, [])
 
   useEffect(() => {
     function update(time) {
@@ -26,7 +38,7 @@ export default function Layout() {
     gsap.ticker.lagSmoothing(0)
 
     // Con la página ya quieta se adelanta la Tienda, para que abra al instante.
-    const adelantar = setTimeout(() => import("../../pages/Tienda"), 6000)
+    const adelantar = setTimeout(adelantarTienda, 6000)
 
     return () => {
       gsap.ticker.remove(update)
@@ -50,10 +62,11 @@ export default function Layout() {
 
         <Header />
 
-        <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-grow pt-16 md:pt-20 outline-none">
+        <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-grow pt-16 md:pt-20 outline-none [view-transition-name:inicio]">
           <Home />
           <Soluciones />
           <Clientes />
+          <LlamadoTienda />
           <About />
           <Portfolio />
         </main>

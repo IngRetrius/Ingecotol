@@ -1,86 +1,74 @@
 import { useEffect, useState } from "react"
+import { flushSync } from "react-dom"
 import { Link, useNavigate, useViewTransitionState } from "react-router"
-import Imagen from "../components/common/Imagen"
 import SEO from "../components/common/SEO"
-import EncabezadoTienda from "../components/tienda/EncabezadoTienda"
+import FotoCategoria from "../components/cotizador/FotoCategoria"
+import Header from "../components/layout/Header"
+import Plano from "../components/paquetes/Plano"
+import Lupa from "../components/tienda/Lupa"
 import PieTienda from "../components/tienda/PieTienda"
-import { conPrecio, enPesos } from "../data/conPrecio"
 import { MODOS } from "../data/modos"
-import { categorias, enMiles } from "../lib/catalogo"
+import { lugares } from "../data/paquetes"
+import { cargarCatalogo, categorias, enMiles } from "../lib/catalogo"
 import { useHoja } from "../lib/cotizacion"
+import { dePaquete, desde } from "../lib/paquete"
 import "./tienda.css"
 
 const CUANTOS = categorias.reduce((n, c) => n + c.total, 0)
+// Las tres que más piden. Todas las demás están adentro.
+const PRIMERAS = ["camaras", "redes", "computadores"].map((id) => categorias.find((c) => c.id === id))
 
-// Productos de muestra de cada hoja. Los del catálogo, por su id.
-const SIN_PRECIO = [
-  ["Cámaras de seguridad", "/catalogo/4608.webp"],
-  ["Routers y wifi", "/catalogo/4344.webp"],
-  ["Portátiles", "/catalogo/13275.webp"],
-]
+// Lo último que se tocó, para que al devolverse vuelva a su sitio.
+let ultima = ""
 
-// Una hoja en blanco para cada forma de comprar: la diferencia se ve en la columna del precio.
-// Al escoger, esa misma hoja pasa a ser la que se llena adentro (viewTransitionName: "hoja").
-function Opcion({ modo, texto, cuantos, accion, children }) {
-  const { a, nombre } = MODOS[modo]
-  const pasa = useViewTransitionState(a)
-  return (
-    <Link to={a} viewTransition className="entrada-hoja" style={{ viewTransitionName: pasa ? "hoja" : `zona-hoja-${modo}` }}>
-      <span className="entrada-cabeza">
-        <h2>{nombre}</h2>
-        <span>
-          <b>{enMiles(cuantos)}</b> productos
-        </span>
-      </span>
-      <p>{texto}</p>
-      <span className="entrada-lista" aria-hidden="true">
-        <span className="entrada-columnas">
-          <span>Producto</span>
-          <span>Precio</span>
-        </span>
-        {children}
-      </span>
-      <span className="entrada-pie">
-        <b>{accion}</b>
-      </span>
-    </Link>
-  )
-}
-
-const Renglon = ({ foto, nombre, precio, turno }) => (
-  <span className="entrada-renglon" style={{ "--turno": turno }}>
-    <span className="cotiza-foto">{foto}</span>
-    <span>{nombre}</span>
-    <span className="entrada-precio">{precio}</span>
-  </span>
-)
-
-let yaEntro = false
-
-// Entrada de la tienda: se escoge cómo comprar. Adentro se puede cambiar de modo sin volver aquí.
+// Entrada de la tienda: se escoge cómo comprar, y de una vez el lugar, la categoría o lo que se busca.
+// Lo que se toca es lo que sigue en la otra página: el plano crece, la foto pasa al título, el buscador sube.
 export default function Tienda() {
   const hay = useHoja().length
   const navegar = useNavigate()
-  const [primera] = useState(() => !yaEntro)
+  const [tocada, setTocada] = useState(() => ultima)
+  const [paquetes, producto] = MODOS
+  // Solo viajan al ir a esa página o al volver de ella: al llegar desde el inicio, cada cosa entra con su panel.
+  const aPaquetes = useViewTransitionState(paquetes.a)
+  const aProducto = useViewTransitionState(producto.a)
+  const tocar = (id) => {
+    ultima = id
+    flushSync(() => setTocada(id))
+  }
+
+  // Con la entrada ya a la vista se adelanta lo de adentro, para que abra al instante.
   useEffect(() => {
-    yaEntro = true
+    const adelantar = setTimeout(() => {
+      import("../components/tienda/Marco")
+      import("./Paquetes")
+      import("./Cotizar")
+    }, 600)
+    return () => clearTimeout(adelantar)
   }, [])
+  const adelantarCatalogo = () => cargarCatalogo().catch(() => {}) // si falla, el catálogo lo vuelve a intentar y avisa
+
   // En computador la hoja ya está al lado; en celular hay que abrirla.
   const seguir = (e) => {
     if (matchMedia("(min-width: 1060px)").matches || e.metaKey || e.ctrlKey) return
     e.preventDefault()
     navegar("/tienda/cotizar?hoja=1", { viewTransition: true })
   }
+  const alBuscar = (e) => {
+    e.preventDefault()
+    const q = new FormData(e.currentTarget).get("q").trim()
+    navegar(q ? `${producto.a}?q=${encodeURIComponent(q)}` : producto.a, { viewTransition: true })
+  }
+
   return (
-    <div className="cotiza">
+    <div className="cotiza" data-entrada="">
       <SEO
         title="Tienda de tecnología | Ingecotol Ltda"
-        description="Arma tu cotización con cámaras, redes, computadores, sonido y material eléctrico, o compra con el precio a la vista. Ingecotol, Ibagué, Tolima."
+        description="Cámaras de seguridad instaladas, con el precio a la vista, y un catálogo de redes, computadores, sonido y material eléctrico para armar tu cotización. Ingecotol, Ibagué, Tolima."
         ruta="/tienda"
       />
-      <EncabezadoTienda modos={false} />
-      <main className="entrada foco-claro" data-primera={primera || undefined}>
-        <div className="entrada-titulo" style={{ viewTransitionName: "zona-entrada" }}>
+      <Header enTienda />
+      <main className="entrada">
+        <div className="entrada-titulo">
           <h1>¿Cómo quieres comprar?</h1>
           <p>
             {hay ? (
@@ -91,21 +79,58 @@ export default function Tienda() {
                 </Link>
               </>
             ) : (
-              "Las dos usan la misma hoja: puedes pasar de una a otra y enviar todo junto por WhatsApp."
+              "Empieza por donde quieras: todo queda en una sola lista y la envías por WhatsApp."
             )}
           </p>
         </div>
-        <div className="entrada-hojas">
-          <Opcion modo={0} texto="Tú escoges lo que necesitas y nosotros te enviamos los precios." cuantos={CUANTOS} accion="Empezar a cotizar">
-            {SIN_PRECIO.map(([nombre, foto], i) => (
-              <Renglon key={nombre} turno={i} nombre={nombre} precio="por cotizar" foto={<img src={foto} alt="" width="400" height="400" />} />
-            ))}
-          </Opcion>
-          <Opcion modo={1} texto="Con el precio a la vista: el total se suma mientras agregas." cuantos={conPrecio.length} accion="Ver los productos">
-            {[conPrecio[0], conPrecio[2], conPrecio[4]].map(({ id, nombre, precio, fotos, opciones }, i) => (
-              <Renglon key={id} turno={i} nombre={nombre} precio={`${opciones.length ? "desde " : ""}${enPesos(precio)}`} foto={<Imagen nombre={fotos[0]} sizes="72px" alt="" />} />
-            ))}
-          </Opcion>
+
+        <div className="entrada-formas">
+          <section aria-labelledby="entrada-paquetes">
+            <h2 id="entrada-paquetes">{paquetes.nombre}</h2>
+            <p>Cámaras de seguridad puestas y funcionando. ¿Dónde las necesitas?</p>
+            <ul className="entrada-opciones">
+              {lugares.map((lugar) => {
+                const { puntos, interior, exterior } = dePaquete(lugar.paquetes.find((x) => x.porque))
+                return (
+                  <li key={lugar.id}>
+                    <Link to={`${paquetes.a}?l=${lugar.id}`} viewTransition onClick={() => tocar(lugar.id)}>
+                      <Plano lugar={lugar} puestas={puntos} interior={interior} exterior={exterior} viaja={aPaquetes && tocada === lugar.id} />
+                      <b>{lugar.nombre}</b>
+                      <span>desde {desde(lugar)}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+            <Link to={paquetes.a} viewTransition className="entrada-ir" onClick={() => tocar(lugares[0].id)}>
+              Ver los paquetes
+            </Link>
+          </section>
+
+          <section aria-labelledby="entrada-producto" onPointerEnter={adelantarCatalogo} onFocus={adelantarCatalogo}>
+            <h2 id="entrada-producto">{producto.nombre}</h2>
+            <p>{enMiles(CUANTOS)} productos. Escoge los que necesitas y te enviamos los precios por WhatsApp.</p>
+            <search className="entrada-buscador">
+              <form action={producto.a} onSubmit={alBuscar} style={aProducto ? { viewTransitionName: "caja" } : undefined}>
+                <Lupa />
+                <input type="search" name="q" placeholder="Cámara, tóner, referencia…" aria-label="Buscar productos" autoComplete="off" enterKeyHint="search" />
+                <button type="submit">Buscar</button>
+              </form>
+            </search>
+            <ul className="entrada-opciones">
+              {PRIMERAS.map(({ id, nombre }) => (
+                <li key={id}>
+                  <Link to={`${producto.a}?c=${id}`} viewTransition onClick={() => tocar(id)}>
+                    <FotoCategoria id={id} viaja={aProducto && tocada === id} />
+                    <b>{nombre}</b>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link to={producto.a} viewTransition className="entrada-ir">
+              Ver todo el catálogo
+            </Link>
+          </section>
         </div>
       </main>
       <PieTienda />

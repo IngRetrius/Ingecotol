@@ -1,6 +1,7 @@
 import { useState } from "react"
 import MapaTolima from "../components/common/MapaTolima"
 import { colegios } from "../data/clientes"
+import { ENLACE_VISITA } from "../data/soluciones"
 
 const grupos = [
   { titulo: "Ibagué", clientes: colegios.filter((c) => c.municipio === "Ibagué") },
@@ -44,7 +45,12 @@ export default function Clientes() {
           ))}
         </div>
 
-        <p className="clientes-empresas">Trabajando de la mano con más de 50 empresas en el Tolima</p>
+        <div className="clientes-cierre">
+          <p>Trabajando de la mano con más de 50 empresas en el Tolima</p>
+          <a className="inicio-boton" href={ENLACE_VISITA} target="_blank" rel="noopener noreferrer">
+            Agende su visita gratis en Ibagué
+          </a>
+        </div>
         <p className="clientes-fuente">Mapa: DANE, geoBoundaries (CC BY 4.0) y SRTM.</p>
       </div>
     </section>

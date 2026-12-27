@@ -48,14 +48,15 @@ blank-studio/
 │   │       └── Layout.jsx
 │   ├── pages/
 │   │   ├── Tienda.jsx        # Store entrance: choose between the two modes
-│   │   ├── Cotizar.jsx       # "Arma tu cotización": the whole catalog, no prices
-│   │   ├── ConPrecio.jsx     # "Arma con precios": the few products with a price
+│   │   ├── Paquetes.jsx      # "Paquetes instalados": cameras with installation, fixed prices
+│   │   ├── Cotizar.jsx       # "Busca un producto": the whole catalog
 │   │   └── NotFound.jsx      # 404 page
 │   ├── sections/             # Main app sections
 │   │   ├── Home.jsx
 │   │   ├── About.jsx
 │   │   ├── Soluciones.jsx    # Pantalla completa: las 4 soluciones (datos en src/data/soluciones.js)
 │   │   ├── Clientes.jsx      # Colegios y empresas (datos en src/data/clientes.js)
+│   │   ├── LlamadoTienda.jsx # Strip that leads to the store, after Clientes
 │   │   ├── Portfolio.jsx
 │   │   └── Contact.jsx
 │   ├── hooks/
@@ -81,9 +82,10 @@ blank-studio/
 |-------|-----------|-------------|
 | `/` | `Layout.jsx` | Main page with all sections (no intro screen) |
 | `/app` | redirect | Old address: goes to `/` (only in `vercel.json`) |
-| `/tienda` | `Tienda.jsx` | Entrance: two sheets of paper, one per mode |
-| `/tienda/cotizar` | `Cotizar.jsx` | "Arma tu cotización": search, categories, all products without prices |
-| `/tienda/con-precio` | `ConPrecio.jsx` | "Arma con precios": products with a price |
+| `/tienda` | `Tienda.jsx` | Entrance: choose between the two modes, already with the place, the category or the search |
+| `/tienda/paquetes` | `Paquetes.jsx` | "Paquetes instalados": floor plan, ready packages and made to measure. `?l=casa`, `?l=negocio` |
+| `/tienda/cotizar` | `Cotizar.jsx` | "Busca un producto": search, categories, all products; the 6 with a price are the category `?c=con-precio` |
+| `/tienda/con-precio` | redirect | Old address: goes to `/tienda/cotizar?c=con-precio` (only in `vercel.json`) |
 | `*` | `NotFound.jsx` | 404 handler |
 
 **Navigation within `/`:** Uses hash-based anchors:
@@ -152,10 +154,17 @@ Real relief of Tolima (`public/images/clientes/tolima-*.webp`) with the municipa
 One large centered title and the NIT in the bottom right corner, nothing else (owner's decision: no figures, photo, partner names or extra text).
 
 ### Portfolio (Ingecotol FC)
-Short strip before the contact: the team cut out of its photo (no frame, like the home model), standing behind the contact block that hides their legs; crest, motto and the teachers' discount with the link to the store. All 15 players must be visible at every size. The cutout comes from `08-marketing/equipo-fc/` (main repo). Owner's decision (2026-12-20): it is not in the menu, and the home page shows no products; the store is only in the menu and this link.
+Short strip before the contact: the team cut out of its photo (no frame, like the home model), standing behind the contact block that hides their legs; crest, motto and the teachers' discount with the link to the store. All 15 players must be visible at every size. The cutout comes from `08-marketing/equipo-fc/` (main repo). Owner's decision (2026-12-20): it is not in the menu, and the home page shows no products.
+
+### Calls to action on the home page
+The home page has one goal: that companies and schools book the visit. The store is for whoever already knows what they need (owner's request, 2026-12-26: a small call to the store that does not take away from the visit).
+- **Red belongs to the visit** (and to quoting a solution by WhatsApp). The visit is asked in the header, the first screen and after Clientes, always with `ENLACE_VISITA` (`src/data/soluciones.js`): the message says it comes from the page, so visits can be counted
+- The store appears as a text link on the first screen ("Cotizar en la tienda") and in the strip after Clientes (`LlamadoTienda`), with a dark blue button. Never before the visit, never in red, never as a product grid
+- The strip is only text and one button. A plan with a package price was tried and removed (2026-12-26): it repeated what `/tienda` shows one tap later, gave a second destination and moved next to the visit button
+- "Cotizar" alone is not used in the header any more: it led to the contact block and was confused with quoting in the store
 
 ### Header
-Fixed navigation with collapsible mobile menu.
+The same header on every page, store included (owner's request, 2026-12-26: the logo had another size in the store). Same logo, height and menu; in the store (`enTienda`) it does not stay fixed and the red button ("Agende su visita") becomes "Escríbenos", with the same width so the menu does not move. The store page is downloaded when someone points at "Tienda" or opens the menu, so the click does not wait.
 - Background: Dark Blue (`#0A2342`)
 - Entrance and menu animated with CSS (GSAP would flash, because the HTML is already painted); the closed menu is `inert`
 
@@ -182,11 +191,12 @@ useGSAP(() => {
 
 ## Tienda
 
-One store with two modes and **a single sheet** (owner's request, 2026-12-26: two stores that work differently are not allowed). `/tienda` is the entrance; inside, the header switches modes without going back. Both modes share the frame (`src/components/tienda/Marco.jsx`), the card, the product window and the sheet (`src/components/cotizador/`), and all the styles (`src/pages/tienda.css`). Anything new goes in both.
+One store with two modes and **a single sheet** (owner's request, 2026-12-26: two stores that work differently are not allowed). `/tienda` is the entrance; inside, two large tabs (`src/components/tienda/Modos.jsx`), which are also the page title, switch modes without going back. Both modes share the frame (`src/components/tienda/Marco.jsx`), the card, the product window and the sheet (`src/components/cotizador/`), and all the styles (`src/pages/tienda.css`). Anything new goes in both.
+- **White background, like the home page** (owner's request, 2026-12-26): dark blue is only for the header, the footer and the sheet bar on phones. The sticky search bar and the title strip are white over the gray table
 - **This repository is public**: never write supplier names, costs or how the catalog is made here
-- `src/data/catalogo.json`, `src/data/categorias.json` and `public/catalogo/` are generated: never edit by hand. Products with a price are edited in `src/data/conPrecio.js`
+- `src/data/catalogo.json`, `src/data/categorias.json` and `public/catalogo/` are generated: never edit by hand. Products with a price are edited in `src/data/conPrecio.js`, installed cameras in `src/data/paquetes.js`
 - `src/lib/catalogo.js`: loads the catalog once, and the search (accents, typos, synonyms, part numbers). Words customers use that find nothing go in `FRASES` or `SINONIMOS`; what should come first, in `PREFERIDOS`
-- `src/lib/cotizacion.js`: the sheet (`localStorage`) and the WhatsApp message. Ids: a number is the catalog, `p…` has a price, `x…` was typed by the customer. What does not fit in the message travels in the `?lista=` link, so nothing is lost
+- `src/lib/cotizacion.js`: the sheet (`localStorage`) and the WhatsApp message. Ids: a number is the catalog, `p1`-`p6` have a price, `p11`-`p16` plus a letter (`a` no memory card, `b` 32 GB, `c` 128 GB) are installed cameras, `p17` is taking power to a camera, `x…` was typed by the customer. An id is never reused. What does not fit in the message travels in the `?lista=` link, so nothing is lost
 - The customer's name, school and city are never stored: they only go in the message
 - State lives in the URL (`c` category, `t` type, `m` brand, `q` search, `ver` product, `hoja` sheet on phones) so Back, reload and sharing work (`src/hooks/useEncima.js`)
 - Searching always covers the whole catalog: inside a category it would say something does not exist when it is in another one
@@ -194,8 +204,19 @@ One store with two modes and **a single sheet** (owner's request, 2026-12-26: tw
 - The page scrolls with `overflow-x: clip`, never `hidden`: it would stop the search bar and the sheet from staying in view
 - The wide categories (`ANCHAS` in Portada.jsx) only close the grid without gaps at positions 1, 6, 7 and 12
 
+**Paquetes instalados** (owner's request, 2026-12-26: packages first, the catalog behind)
+- The floor plan is the menu: a red dot is a camera in the package, a dashed "+" adds one. `src/components/paquetes/Plano.jsx` draws it from `lugares` (600×420); the cone is the real angle of the lens, cut by the walls of the room, and a dashed arc means the camera turns
+- A ready package is only a choice of dots, cameras and memory: its price is the sum of its parts (`src/lib/paquete.js`), never typed by hand, so the plan, the total, the sheet and the message always agree
+- Indoor and outdoor cameras are chosen separately: they are different models with a different installation price
+- What the price includes and does not (outlet farther than 5 m, more than four cameras, outside Ibagué) is written on the page: change it there if the price rule changes
+- **Only one red button at a time** (owner's request, 2026-12-26: "Actualizar tu hoja" next to "Revisar y enviar" was confusing, and sending without updating sent the old package). Once a package is in the sheet, the sheet follows the plan (`poner` in Paquetes.jsx): there is no update button. On phones the bottom bar is the total until the package is added, and then the sheet with its total. Both show only while looking at a package that is not in the sheet (another place, or other products already in it): there the red one is "Agregar" or "Cambiar por este", and the sheet is an outlined "Revisar"
+- Each row keeps the plan it came from (`plano`) and its rooms (`lugares`), so on reload the plan shows what is in the sheet (`deLaHoja` in `src/lib/paquete.js`). Changing the quantity by hand in the sheet breaks that link on purpose
+
 **Motion**: every movement answers something the person did; nothing appears on scroll. With reduced motion, or without View Transitions, everything works the same and changes at once.
-- The chosen sheet at the entrance becomes the sheet being filled (`view-transition-name: hoja`); on phones it becomes the bottom bar
+- From the home page to the store the header does not move (`encabezado`); the home content (`inicio`) fades out and the entrance comes in, one part after another
+- What is touched at the entrance is what continues: the plan grows into the big one (`plano-…`), the category photo goes to its title, the search box moves up (`caja`). They only get their name when going to that page or coming back (`useViewTransitionState`): with a fixed name they would float outside their panel when arriving from the home page
+- What travels needs `z-index` in its `::view-transition-group`, or the panel that comes in covers it
+- Smooth scrolling is only on while the home page is open (`data-suave`, Layout.jsx): arriving or going back opens it where it was, without running through the whole page
 - Each area is named after what it shows (`zona-…`): when the content changes, the old leaves before the new enters. A fixed name would show both texts on top of each other
 - The photo grows into the product window (`foto-producto`), and the category photo into its title (`foto-categoria`)
 - `src/lib/movimiento.js`: on adding, the photo flies to its row (or to the bar, whose number goes up when the photo arrives), and removed rows close
@@ -216,12 +237,13 @@ Always `<Imagen nombre="carpeta/archivo" sizes="..." />` (`src/components/common
 
 ## HTML, SEO and deployment
 
-- `vite build` writes each page as finished HTML (`scripts/prerender.js`): `index.html`, `tienda.html`, `tienda/cotizar.html`, `tienda/con-precio.html`, `404.html`. New page: add it to `rutas.jsx`, `PAGINAS` and `sitemap.xml`
+- `vite build` writes each page as finished HTML (`scripts/prerender.js`): `index.html`, `tienda.html`, `tienda/paquetes.html`, `tienda/cotizar.html`, `404.html`. New page: add it to `rutas.jsx`, `PAGINAS` and `sitemap.xml`
 - The first render must be the same on server and browser: no `window`, `matchMedia`, dates or `localStorage` outside effects
 - Never `await` at the top level of `main.jsx`: the pages import from it and the site would look fine but not respond. After touching routes or `main.jsx`, check that buttons work in the **built** version
 - Title, description and canonical: `<SEO>` in each page. What is shared by all (share image, structured data) is in `index.html`
 - Structured data: only what is on the page or in the Cámara de Comercio. No street address (owner's decision)
 - `vercel.json`: clean URLs, cache headers and a real 404. Do not bring back the rewrite of everything to `index.html`
+- Security headers, also in `vercel.json`: the browser only runs code, images and requests from this same site, and no other page can show it in a frame. Something from outside (analytics, a map, a video, a font) is blocked until its address is added to `Content-Security-Policy`. An inline script needs its hash there: the build fails if the one in `prerender.js` does not match. The brochure is left out so PDF viewers open it
 
 ## Important Patterns
 

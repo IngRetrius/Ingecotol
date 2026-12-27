@@ -1,4 +1,6 @@
-// Productos que se venden con precio a la vista (/tienda/con-precio). Mismo formato que los del catálogo.
+import { instaladas } from "./paquetes"
+
+// Productos sueltos que se venden con precio a la vista: salen en el catálogo, en "Con precio a la vista". Mismo formato que los demás.
 // id: "p" y número; cada opción suma una letra. No se reutilizan: van en las listas que guarda y envía la gente.
 // fotos: nombres de src/data/imagenes.json (scripts/imagenes.py los saca de public/images/tienda/).
 // opciones: [id, nombre, precio, foto]. El precio del producto es el de la opción más barata.
@@ -64,9 +66,9 @@ export const conPrecio = [
   },
 ].map((p) => ({ marca: "", ref: "", detalle: [], unidad: "", opciones: [], ...p }))
 
-// Cada id que se puede pedir -> su producto, su opción, su foto y su precio de hoy.
+// Cada id que se puede pedir con precio -> su producto, su opción, su foto y su precio de hoy. Aquí entran también las cámaras instaladas.
 export const porIdConPrecio = new Map(
-  conPrecio.flatMap((producto) =>
+  [...conPrecio, ...instaladas].flatMap((producto) =>
     producto.opciones.length
       ? producto.opciones.map(([id, opcion, precio, foto]) => [id, { producto, opcion, precio, foto: foto ?? producto.fotos[0] }])
       : [[producto.id, { producto, opcion: "", precio: producto.precio, foto: producto.fotos[0] }]],

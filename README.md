@@ -44,8 +44,9 @@ src/
 - `/` - Pagina principal con todas las secciones, sin pantalla de entrada
 - `/app` - Dirección anterior: lleva a `/`
 - `/tienda` - Entrada de la tienda: escoger como comprar
-- `/tienda/cotizar` - Arma tu cotizacion (catalogo sin precios)
-- `/tienda/con-precio` - Arma con precios
+- `/tienda/paquetes` - Paquetes instalados: cámaras con instalación y precio fijo
+- `/tienda/cotizar` - Busca un producto: todo el catálogo
+- `/tienda/con-precio` - Dirección anterior: lleva a los productos con precio del catálogo
 
 ## Deployment
 

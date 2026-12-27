@@ -1,4 +1,5 @@
-import categorias from "../data/categorias.json"
+import generadas from "../data/categorias.json"
+import { conPrecio } from "../data/conPrecio"
 import direccion from "../data/catalogo.json?url"
 
 // El catálogo (unos 290 KB comprimidos) se baja una sola vez, al abrir la tienda. Archivo generado: no se edita a mano.
@@ -6,6 +7,10 @@ import direccion from "../data/catalogo.json?url"
 const CON_FOTO = 1
 const AGOTADO = 2
 const SOLO_EUROPA = 4
+
+// Los productos sueltos con precio van con los demás, en su propia categoría.
+export const CON_PRECIO = "con-precio"
+const categorias = [...generadas, { id: CON_PRECIO, nombre: "Con precio a la vista", total: conPrecio.length, tipos: [] }]
 
 const DE_TIPO = {}
 for (const { id, nombre, tipos } of categorias) {
@@ -44,6 +49,19 @@ function leer({ marcas, tipos, productos }) {
       enTodo: " " + plano(`${donde.nombreCategoria} ${detalle} ${opciones ? opciones.map(([, o]) => o).join(" ") : ""}`).replace(/[^a-z0-9.+]+/g, " ") + " ",
     }
   })
+  for (const p of conPrecio) {
+    lista.push({
+      ...p,
+      orden: lista.length,
+      categoria: CON_PRECIO,
+      nombreCategoria: "Con precio a la vista",
+      enNombre: " " + plano(p.nombre) + " ",
+      enRef: "",
+      enMarca: " ",
+      enTipo: " " + plano(p.nombreTipo) + " ",
+      enTodo: " " + plano(p.opciones.map((o) => o[1]).join(" ")) + " ",
+    })
+  }
   // Hay cámaras que se llaman igual y cambian en el lente o los puertos: la tarjeta muestra lo que las distingue.
   const iguales = new Map()
   for (const p of lista) {

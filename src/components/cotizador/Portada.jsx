@@ -1,4 +1,4 @@
-import { categorias, enMiles } from "../../lib/catalogo"
+import { categorias, CON_PRECIO, enMiles } from "../../lib/catalogo"
 import FotoCategoria from "./FotoCategoria"
 
 // Lo que más pide un colegio. Las posiciones 1, 6, 7 y 12 de categorias.json: así la cuadrícula cierra sin huecos con 2 y con 4 columnas.
@@ -12,7 +12,7 @@ export default function Portada({ alElegir, ultima }) {
         Categorías
       </h2>
       <ul className="cotiza-categorias">
-        {categorias.map(({ id, nombre, total, tipos }, i) => (
+        {categorias.filter((c) => c.id !== CON_PRECIO).map(({ id, nombre, total, tipos }, i) => (
           <li key={id} data-ancha={ANCHAS.has(id) || undefined}>
             <a href={`/tienda/cotizar?c=${id}`} onClick={(e) => alElegir(e, { c: id })}>
               <FotoCategoria id={id} viaja={ultima === id} loading={i < 4 ? "eager" : "lazy"} />
@@ -34,6 +34,12 @@ export default function Portada({ alElegir, ultima }) {
           </li>
         ))}
       </ul>
+      <p className="cotiza-con-precio">
+        <a href={`/tienda/cotizar?c=${CON_PRECIO}`} onClick={(e) => alElegir(e, { c: CON_PRECIO })}>
+          Productos con el precio a la vista
+        </a>{" "}
+        Relojes, audífonos, accesorios de celular, cables HDMI y tóner
+      </p>
     </section>
   )
 }

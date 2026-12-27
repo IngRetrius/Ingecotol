@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react"
 import { WHATSAPP_VENTAS } from "../data/soluciones"
 import { enPesos, porIdConPrecio, precioDe } from "../data/conPrecio"
+import { instaladas } from "../data/paquetes"
 
 // La hoja: una sola para toda la tienda, con lo que tiene precio y lo que hay que cotizar.
 // Se guarda en este navegador; los datos de la persona no.
@@ -9,6 +10,7 @@ import { enPesos, porIdConPrecio, precioDe } from "../data/conPrecio"
 
 const LLAVE = "ingecotol-cotizacion"
 const VACIA = []
+const IDS_INSTALADAS = new Set(instaladas.flatMap((p) => [p.id, ...p.opciones.map((o) => o[0])]))
 export const TOPE = 9999
 
 // Por letras enteras: un emoji cortado por la mitad no se puede enviar.
@@ -22,6 +24,7 @@ const revisar = (r) => ({
   ref: limpio(r.ref),
   opcion: limpio(r.opcion),
   cantidad: Math.min(TOPE, Math.floor(Number(r.cantidad)) || 1),
+  lugares: Array.isArray(r.lugares) ? r.lugares.slice(0, 12).map((l) => limpio(l, 40)) : undefined,
 })
 
 let renglones = null
@@ -62,6 +65,11 @@ function suscribir(avisar) {
   }
 }
 
+// Cámaras instaladas: la persona escoge dónde van. Si después cambia la cantidad en la hoja, ya no se sabe cuáles y no se dicen.
+export const esInstalada = (r) => IDS_INSTALADAS.has(r.id)
+export const lugaresDe = (r) => (r.lugares?.length === r.cantidad ? unir(r.lugares) : "")
+const unir = (nombres) => nombres.join(", ").replace(/, ([^,]*)$/, " y $1").toLowerCase()
+
 export const aMano = (r) => String(r.id).startsWith("x")
 export const totalDe = (lista) => lista.reduce((suma, r) => suma + (precioDe(r.id) ?? 0) * r.cantidad, 0)
 export const porCotizar = (lista) => lista.filter((r) => precioDe(r.id) === null).length
@@ -101,6 +109,14 @@ export const hoja = {
     const ya = new Set(orden.map((r) => r.id))
     poner([...orden.map((r) => ahora.get(r.id) ?? r), ...leer().filter((r) => !ya.has(r.id))])
   },
+  // Un paquete por hoja: al cambiarlo, el nuevo toma el lugar del anterior y lo demás no se toca.
+  paquete(nuevos) {
+    const actual = leer()
+    const primero = actual.findIndex(esInstalada)
+    const resto = actual.filter((r) => !esInstalada(r))
+    const donde = primero < 0 ? resto.length : primero
+    poner([...resto.slice(0, donde), ...nuevos.map((r) => ({ ...r, precio: undefined })), ...resto.slice(donde)])
+  },
   reemplazar: poner,
 }
 
@@ -138,11 +154,13 @@ export function leerLista(texto, porId) {
   return { encontrados, perdidos }
 }
 
-export function renglonEscrito({ id, cantidad, nombre, marca, ref, opcion }) {
+export function renglonEscrito(renglon) {
+  const { id, cantidad, nombre, marca, ref, opcion } = renglon
+  const lugares = lugaresDe(renglon)
   const sabe = nombre.toLowerCase()
   const aparte = [marca, ref].filter((t) => t && !sabe.includes(t.toLowerCase())).join(" ")
   const precio = precioDe(id)
-  return `${cantidad} × ${nombre}${opcion ? `, ${opcion}` : ""}${aparte ? ` (${aparte})` : ""}${precio === null ? "" : `, a ${enPesos(precio)}`}${typeof id === "number" ? ` #${id}` : ""}`
+  return `${cantidad} × ${nombre}${opcion ? `, ${opcion}` : ""}${aparte ? ` (${aparte})` : ""}${lugares ? ` (${lugares})` : ""}${precio === null ? "" : `, a ${enPesos(precio)}`}${typeof id === "number" ? ` #${id}` : ""}`
 }
 
 export function mensaje(lista, { nombre, entidad, ciudad, nota }, completo = false) {

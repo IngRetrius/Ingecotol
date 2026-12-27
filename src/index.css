@@ -84,8 +84,9 @@ html {
   scroll-padding-top: 6rem;
 }
 
+/* Solo con el inicio ya abierto (Layout.jsx): al llegar o volver a él, se abre de una vez donde va, sin recorrerlo. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html[data-suave] {
     scroll-behavior: smooth;
   }
 }
@@ -333,6 +334,11 @@ html {
 
 /* === ENCABEZADO === */
 #header-bar {
+  view-transition-name: encabezado;
+}
+
+/* Solo al abrir el sitio: al pasar de una página a otra se queda quieto. */
+#header-bar[data-primera] {
   animation: encabezado-entra 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
 }
 
@@ -360,7 +366,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #header-bar,
+  #header-bar[data-primera],
   .category-filter {
     animation: none;
   }
@@ -1022,8 +1028,15 @@ html {
   color: #4A5568;
 }
 
-.clientes-empresas {
+/* Después de ver quién ya contrató, la visita otra vez. */
+.clientes-cierre {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
   margin-top: 2.25rem;
+}
+
+.clientes-cierre p {
   font-family: var(--font-family-oswald);
   font-size: 1.75rem;
   line-height: 1.2;
@@ -1090,7 +1103,7 @@ html {
     margin-top: 2rem;
   }
 
-  .clientes-empresas {
+  .clientes-cierre p {
     font-size: clamp(1.75rem, 2.3vw, 2.25rem);
   }
 
@@ -1170,6 +1183,73 @@ html {
     right: 3.5rem;
     bottom: 2rem;
     font-size: 1.125rem;
+  }
+}
+
+
+/* === LLAMADO A LA TIENDA === */
+/* Una franja y un solo botón, azul: el rojo del inicio es el de la visita. */
+.llamado {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding: 2.75rem 1.25rem;
+  background: #E8EEF2;
+  color: #4A5568;
+  scroll-margin-top: 4rem;
+}
+
+.llamado h2 {
+  font-family: var(--font-family-oswald);
+  font-weight: 500;
+  font-size: min(10vw, 3.75rem);
+  line-height: 1.08;
+  color: #0A2342;
+  text-wrap: balance;
+}
+
+.llamado p {
+  max-width: 36rem;
+  margin-top: 0.875rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.llamado-boton {
+  padding: 0.95rem 1.6rem;
+  background: #0A2342;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.llamado-boton:hover {
+  background: #2f5597;
+}
+
+.llamado-boton:focus-visible {
+  outline: 3px solid #2f5597;
+  outline-offset: 4px;
+}
+
+@media (min-width: 768px) {
+  .llamado {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 3rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .llamado h2 {
+    font-size: clamp(2.5rem, 4vw, 3.75rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .llamado {
+    padding: 3rem 3.5rem;
   }
 }
 
