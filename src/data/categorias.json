@@ -2,12 +2,12 @@
  {
   "id": "camaras",
   "nombre": "Cámaras y grabadores",
-  "total": 1072,
+  "total": 1003,
   "tipos": [
    [
     "camaras",
     "Cámaras para grabador",
-    256
+    242
    ],
    [
     "ip",
@@ -22,22 +22,22 @@
    [
     "grabadores",
     "Grabadores",
-    173
+    167
    ],
    [
     "vehiculos",
     "Cámaras para vehículos y corporales",
-    50
+    45
    ],
    [
     "accesorios",
     "Fuentes, cajas y accesorios",
-    173
+    130
    ],
    [
     "monitores",
     "Monitores y soportes",
-    10
+    9
    ],
    [
     "software",
@@ -49,12 +49,12 @@
  {
   "id": "redes",
   "nombre": "Internet y redes",
-  "total": 1570,
+  "total": 1446,
   "tipos": [
    [
     "wifi",
     "Routers y wifi",
-    388
+    387
    ],
    [
     "switches",
@@ -64,7 +64,7 @@
    [
     "enlaces",
     "Enlaces y antenas",
-    192
+    166
    ],
    [
     "adaptadores",
@@ -79,61 +79,61 @@
    [
     "fibra-hogar",
     "Fibra hasta el hogar",
-    122
+    85
    ],
    [
     "modulos",
     "Módulos y equipos de red",
-    333
+    273
    ]
   ]
  },
  {
   "id": "cableado",
   "nombre": "Cableado y racks",
-  "total": 941,
+  "total": 604,
   "tipos": [
    [
     "cable",
     "Cable de red",
-    86
+    69
    ],
    [
     "patch",
     "Patch cords",
-    165
+    109
    ],
    [
     "conectores",
     "Conectores, tomas y paneles",
-    219
+    143
    ],
    [
     "fibra",
     "Fibra óptica",
-    256
+    95
    ],
    [
     "racks",
     "Racks y gabinetes",
-    119
+    97
    ],
    [
     "canaletas",
     "Canaletas y organización",
-    57
+    54
    ],
    [
     "herramientas",
     "Herramientas",
-    39
+    37
    ]
   ]
  },
  {
   "id": "accesorios",
   "nombre": "Accesorios de computador",
-  "total": 908,
+  "total": 902,
   "tipos": [
    [
     "teclados",
@@ -168,7 +168,7 @@
    [
     "cables",
     "Cables y adaptadores",
-    126
+    120
    ],
    [
     "soportes",
@@ -264,7 +264,7 @@
  {
   "id": "video-sonido",
   "nombre": "TV, video y sonido",
-  "total": 261,
+  "total": 237,
   "tipos": [
    [
     "televisores",
@@ -279,7 +279,7 @@
    [
     "pantallas",
     "Pantallas interactivas y publicitarias",
-    20
+    19
    ],
    [
     "sonido",
@@ -289,61 +289,61 @@
    [
     "microfonos",
     "Micrófonos",
-    29
+    19
    ],
    [
     "hdmi",
     "Cables y equipos HDMI",
-    143
+    130
    ]
   ]
  },
  {
   "id": "acceso",
   "nombre": "Control de acceso",
-  "total": 624,
+  "total": 479,
   "tipos": [
    [
     "biometricos",
     "Huella, rostro y tarjeta",
-    131
+    129
    ],
    [
     "cerraduras",
     "Cerraduras y botones",
-    95
+    53
    ],
    [
     "videoporteros",
     "Videoporteros y citófonos",
-    107
+    106
    ],
    [
     "vehicular",
     "Talanqueras y motores de puerta",
-    158
+    102
    ],
    [
     "torniquetes",
     "Torniquetes y detectores de metal",
-    32
+    12
    ],
    [
     "tarjetas",
     "Tarjetas y credenciales",
-    41
+    29
    ],
    [
     "accesorios",
     "Paneles y accesorios",
-    60
+    48
    ]
   ]
  },
  {
   "id": "alarmas",
   "nombre": "Alarmas y casa inteligente",
-  "total": 520,
+  "total": 512,
   "tipos": [
    [
     "paneles",
@@ -353,7 +353,7 @@
    [
     "sensores",
     "Sensores",
-    180
+    178
    ],
    [
     "sirenas",
@@ -373,19 +373,19 @@
    [
     "accesorios",
     "Accesorios de alarma",
-    115
+    109
    ]
   ]
  },
  {
   "id": "energia",
   "nombre": "UPS y energía",
-  "total": 333,
+  "total": 245,
   "tipos": [
    [
     "ups",
     "UPS",
-    87
+    61
    ],
    [
     "reguladores",
@@ -395,29 +395,29 @@
    [
     "baterias",
     "Baterías",
-    43
+    28
    ],
    [
     "fuentes",
     "Fuentes de poder",
-    120
+    83
    ],
    [
     "solar",
     "Energía solar",
-    50
+    44
    ],
    [
     "proteccion",
     "Protección contra descargas",
-    9
+    5
    ]
   ]
  },
  {
   "id": "incendio",
   "nombre": "Detección de incendios",
-  "total": 362,
+  "total": 359,
   "tipos": [
    [
     "paneles",
@@ -427,7 +427,7 @@
    [
     "detectores",
     "Detectores",
-    60
+    59
    ],
    [
     "estaciones",
@@ -437,7 +437,7 @@
    [
     "accesorios",
     "Módulos, cables y accesorios",
-    233
+    231
    ]
   ]
  },
@@ -555,42 +555,42 @@
  {
   "id": "radios",
   "nombre": "Radios de comunicación",
-  "total": 1891,
+  "total": 1733,
   "tipos": [
    [
     "radios",
     "Radios",
-    81
+    74
    ],
    [
     "antenas",
     "Antenas y cable coaxial",
-    319
+    295
    ],
    [
     "accesorios",
     "Accesorios para radios",
-    285
+    194
    ],
    [
     "torres",
     "Torres y mástiles",
-    78
+    76
    ],
    [
     "senal",
     "Amplificadores de señal celular",
-    27
+    12
    ],
    [
     "gps",
     "GPS y equipos para vehículos",
-    37
+    24
    ],
    [
     "repuestos",
     "Repuestos",
-    1064
+    1058
    ]
   ]
  },
