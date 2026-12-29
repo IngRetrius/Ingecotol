@@ -67,7 +67,7 @@ export function agregar(evento, producto, opcion) {
     hoja.agregar(producto, opcion)
   })
   // El botón se volvió − 1 +: el teclado sigue donde estaba.
-  lugar.querySelector(".cotiza-cantidad button:last-child")?.focus({ preventScroll: true })
+  lugar.querySelector(".cotiza-cantidad button:last-of-type")?.focus({ preventScroll: true })
 
   const id = opcion ? opcion[0] : producto.id
   destacar(id)
