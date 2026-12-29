@@ -601,16 +601,16 @@ html[data-llega="lista"] .cotiza-mesa::before {
   line-height: 1;
 }
 
-.cotiza-cantidad button:disabled {
+.cotiza-cantidad button[aria-disabled="true"] {
   color: #A3AFBF;
   cursor: default;
 }
 
-.cotiza-cantidad button:active:not(:disabled) {
+.cotiza-cantidad button:active:not([aria-disabled="true"]) {
   background: var(--linea);
 }
 
-.cotiza-cantidad button:hover:not(:disabled) {
+.cotiza-cantidad button:hover:not([aria-disabled="true"]) {
   background: var(--mesa);
 }
 
@@ -762,6 +762,10 @@ html[data-llega="lista"] .cotiza-mesa::before {
   outline: none;
 }
 
+.hoja-linea:has(input) {
+  border-bottom-color: #6B7A90;
+}
+
 .hoja-linea:has([aria-invalid="true"]) {
   border-bottom-color: var(--rojo);
 }
@@ -809,6 +813,11 @@ html[data-llega="lista"] .cotiza-mesa::before {
   -webkit-line-clamp: 2;
   font-size: 0.9375rem;
   line-height: 1.35;
+}
+
+.hoja-renglones .cotiza-ref {
+  display: block;
+  line-height: 1.4;
 }
 
 .hoja-cuentas {
@@ -862,10 +871,34 @@ html[data-llega="lista"] .cotiza-mesa::before {
   padding-block: 0;
 }
 
-.hoja-deshacer {
-  padding: 0.625rem 1.125rem;
+/* Encima del total y flotando: se ve con cualquier lista. Al final de la lista queda el espacio para que no tape nada. */
+.hoja-deshacer:not(:empty) {
+  position: absolute;
+  inset: auto 0 100%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.75rem;
+  padding: 0 1.125rem;
+  border-top: 1px solid var(--linea);
   background: var(--mesa);
   font-size: 0.875rem;
+}
+
+.hoja-deshacer span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hoja-deshacer button {
+  flex: none;
+  min-height: 2.75rem;
+}
+
+.hoja:has(.hoja-deshacer:not(:empty)) .hoja-cuerpo {
+  padding-bottom: 2.75rem;
 }
 
 .hoja-suelto,
@@ -928,6 +961,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
 }
 
 .hoja-pie {
+  position: relative;
   padding: 0.875rem 1.125rem 1.125rem;
 }
 
@@ -987,6 +1021,12 @@ html[data-llega="lista"] .cotiza-mesa::before {
 
 .cotiza:has(.ajustes-total:not([data-igual])) .cotiza-lado .hoja-enviar:hover {
   background: var(--mesa);
+}
+
+.hoja-pie .hoja-horario {
+  margin-top: 0.5rem;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .hoja-otras {
@@ -1132,6 +1172,60 @@ html[data-llega="lista"] .cotiza-mesa::before {
 
 .hoja-completa .hoja-cabeza img {
   display: none;
+}
+
+/* Celular acostado o pantalla muy ampliada: baja toda la hoja y quedan fijos solo el título y el botón de enviar. */
+@media (max-height: 500px) {
+  .hoja {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding: 4.5rem 0;
+  }
+
+  .hoja-cuerpo,
+  .hoja:has(.hoja-deshacer:not(:empty)) .hoja-cuerpo {
+    flex: none;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .hoja-cabeza {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fff;
+  }
+
+  .hoja-pie {
+    display: contents;
+  }
+
+  .hoja-pie > :not(.hoja-enviar, .hoja-deshacer) {
+    margin-inline: 1.125rem;
+  }
+
+  .hoja-precio:first-of-type {
+    margin-top: 0.875rem;
+  }
+
+  .hoja-enviar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex: none;
+    margin-top: 0.5rem;
+    border-radius: 0;
+  }
+
+  .hoja-deshacer:not(:empty) {
+    position: sticky;
+    inset: auto 0 3.25rem;
+    flex: none;
+  }
+
+  .hoja > .hoja-pie > :last-child {
+    margin-bottom: 1rem;
+  }
 }
 
 /* Ficha del producto */

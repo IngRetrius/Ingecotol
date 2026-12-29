@@ -160,14 +160,14 @@ export function renglonEscrito(renglon) {
   const sabe = nombre.toLowerCase()
   const aparte = [marca, ref].filter((t) => t && !sabe.includes(t.toLowerCase())).join(" ")
   const precio = precioDe(id)
-  return `${cantidad} × ${nombre}${opcion ? `, ${opcion}` : ""}${aparte ? ` (${aparte})` : ""}${lugares ? ` (${lugares})` : ""}${precio === null ? "" : `, a ${enPesos(precio)}`}${typeof id === "number" ? ` #${id}` : ""}`
+  return `${cantidad} × ${nombre}${opcion ? `, ${opcion}` : ""}${aparte ? ` (${aparte})` : ""}${lugares ? ` (${lugares})` : ""}${precio === null ? "" : `, a ${enPesos(precio)}${cantidad > 1 ? " c/u" : ""}`}${typeof id === "number" ? ` #${id}` : ""}`
 }
 
 export function mensaje(lista, { nombre, entidad, ciudad, nota }, completo = false) {
   const quien = [nombre.trim() ? `Hola, soy ${nombre.trim()}` : "Hola", entidad.trim() && `de ${entidad.trim()}`, ciudad.trim() && `en ${ciudad.trim()}`].filter(Boolean).join(", ")
   const total = totalDe(lista)
   const faltan = porCotizar(lista)
-  const cabeza = `${quien}. ${faltan || !lista.length ? "Quiero cotizar" : "Quiero pedir"}:\n\n`
+  const cabeza = `${quien}. Vengo de la página web. ${faltan || !lista.length ? "Quiero cotizar" : "Quiero pedir"}:\n\n`
   const enlace = enlaceDeLista(lista)
   const pie = `${total ? `\n\n${faltan ? "Total de lo que tiene precio" : "Total"}: ${enPesos(total)}` : ""}${nota.trim() ? `\n\nNota: ${nota.trim()}` : ""}${enlace ? `\n\nLa lista completa: ${enlace}` : ""}`
   // Lo que la persona escribió a mano no va en el enlace: esos renglones nunca se quedan por fuera.

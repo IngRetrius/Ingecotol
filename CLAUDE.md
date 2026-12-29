@@ -210,6 +210,7 @@ One store with two modes and **a single sheet** (owner's request, 2026-12-26: tw
 - WhatsApp opens through a real `<a>`: `window.open` gets blocked on phones
 - The page scrolls with `overflow-x: clip`, never `hidden`: it would stop the search bar and the sheet from staying in view
 - The wide categories (`ANCHAS` in Portada.jsx) only close the grid without gaps at positions 1, 6, 7 and 12
+- The sheet (audit of 2026-12-28): at 500 px of height or less the whole sheet scrolls and only its title and "Enviar por WhatsApp" stay fixed; "Quitaste… Deshacer" floats above the total; the minus and plus buttons use `aria-disabled`, never `disabled`, so the keyboard keeps its place; changes are announced with `src/hooks/useAviso.js`. The message says "Vengo de la página web." so visits can be counted
 
 **Paquetes instalados** (owner's request, 2026-12-26: packages first, the catalog behind)
 - The floor plan is the menu: a red dot is a camera in the package, a dashed "+" adds one. `src/components/paquetes/Plano.jsx` draws it from `lugares` (600×420); the cone is the real angle of the lens, cut by the walls of the room, and a dashed arc means the camera turns

@@ -1,5 +1,7 @@
 import { useId, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { enPesos, porIdConPrecio, precioDe } from "../../data/conPrecio"
+import { WHATSAPP_VENTAS } from "../../data/soluciones"
 import { aMano, enlaceWhatsApp, hoja, lugaresDe, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
 import { destacar, quitar } from "../../lib/movimiento"
 import Imagen from "../common/Imagen"
@@ -8,6 +10,7 @@ import Cantidad from "./Cantidad"
 import Dibujo from "./Dibujo"
 
 const CORREO = "ingecotol@hotmail.com"
+const TELEFONO = WHATSAPP_VENTAS.replace(/^57(\d{3})(\d{3})/, "$1 $2 ")
 
 function Mini({ renglon }) {
   const conPrecio = porIdConPrecio.get(renglon.id)
@@ -49,7 +52,7 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
   const falta = (e) => {
     if (datos.nombre.trim()) return false
     e.preventDefault()
-    setError(true)
+    flushSync(() => setError(true)) // ya marcado cuando recibe el foco: así se lee el error
     nombreRef.current.focus()
     return true
   }
@@ -77,7 +80,7 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
 
       <div className="hoja-cuerpo">
         <div className="hoja-linea">
-          <label htmlFor={`${campo}n`}>Para</label>
+          <label htmlFor={`${campo}n`}>Nombre</label>
           <input
             ref={nombreRef}
             id={`${campo}n`}
@@ -85,7 +88,7 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
             onChange={escribir("nombre")}
             autoComplete="name"
             maxLength={80}
-            placeholder="Tu nombre"
+            placeholder="Obligatorio"
             required
             aria-invalid={error}
             aria-describedby={error ? `${campo}e` : undefined}
@@ -157,22 +160,6 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
           </div>
         )}
 
-        {quitado && (
-          <p className="hoja-deshacer" role="status">
-            Quitaste {quitado.nombre}.{" "}
-            <button
-              type="button"
-              onClick={() => {
-                hoja.devolver(quitado.antes, quitado.ids)
-                tituloRef.current.focus({ preventScroll: true })
-                setQuitado(null)
-              }}
-            >
-              Deshacer
-            </button>
-          </p>
-        )}
-
         <form
           className="hoja-suelto"
           onSubmit={(e) => {
@@ -195,7 +182,16 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
             {abierto || datos.nota ? (
               <>
                 <label htmlFor={`${campo}o`}>Nota</label>
-                <textarea id={`${campo}o`} rows={2} value={datos.nota} onChange={escribir("nota")} maxLength={400} placeholder="Instalación, fecha, medidas…" />
+                <textarea
+                  id={`${campo}o`}
+                  autoFocus={abierto}
+                  onFocus={(e) => e.currentTarget.closest(".hoja-nota").scrollIntoView({ block: "nearest" })}
+                  rows={2}
+                  value={datos.nota}
+                  onChange={escribir("nota")}
+                  maxLength={400}
+                  placeholder="Instalación, fecha, medidas…"
+                />
               </>
             ) : (
               <button type="button" onClick={() => setAbierto(true)}>
@@ -207,6 +203,24 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
       </div>
 
       <footer className="hoja-pie">
+        {/* Flota encima del total: así se ve aunque la lista sea larga, y no le quita espacio. */}
+        <div className="hoja-deshacer" role="status">
+          {quitado && (
+            <>
+              <span>Quitaste {quitado.nombre}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  hoja.devolver(quitado.antes, quitado.ids)
+                  tituloRef.current.focus({ preventScroll: true })
+                  setQuitado(null)
+                }}
+              >
+                Deshacer
+              </button>
+            </>
+          )}
+        </div>
         {total > 0 && (
           <p className="hoja-precio" data-total>
             <span>{faltan ? "Lo que tiene precio" : "Total"}</span>
@@ -223,6 +237,11 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
         )}
         {hay && (
           <>
+            <details className="cotiza-pequeno">
+              <summary>Al enviar autorizas usar tus datos para responderte</summary>
+              Esta página no los guarda: van en el mensaje que tú envías a Ingeniería y Telecomunicaciones Ingecotol Ltda, NIT 900.275.427-6. Puedes consultarlos, corregirlos, pedir que los borremos o retirar este permiso en{" "}
+              <a href={`mailto:${CORREO}`}>{CORREO}</a> o al {TELEFONO}.
+            </details>
             <a
               className="hoja-enviar"
               href={enlace}
@@ -232,6 +251,7 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
             >
               Enviar por WhatsApp
             </a>
+            <p className="cotiza-pequeno hoja-horario">Respondemos lunes a viernes de 8 a 6 y sábados de 8 a 1.</p>
             {enlace.length > 7000 && <p className="hoja-error">Tu lista es muy larga para un solo mensaje. Usa «Copiar la lista» y pégala en WhatsApp.</p>}
             {quedan > 0 && <p className="cotiza-pequeno">Tu lista es larga: {quedan} productos van en un enlace dentro del mensaje.</p>}
             <div className="hoja-otras">
@@ -254,10 +274,6 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
         <p className="hoja-estado" role="status">
           {estado}
         </p>
-        <details className="cotiza-pequeno">
-          <summary>Al enviar autorizas que usemos tus datos para responderte</summary>
-          Esta página no los guarda: van en el mensaje que tú envías a Ingeniería y Telecomunicaciones Ingecotol Ltda. Para consultarlos, corregirlos o borrarlos, escribe a <a href={`mailto:${CORREO}`}>{CORREO}</a>.
-        </details>
       </footer>
     </section>
   )
