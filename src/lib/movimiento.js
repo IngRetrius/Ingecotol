@@ -83,6 +83,31 @@ export function agregar(evento, producto, opcion) {
   })
 }
 
+// Todos los colores de una vez: cada foto sale hacia su renglón, o hacia la barra en celular.
+export function agregarJuego(productos) {
+  const nuevos = productos.filter((p) => !document.querySelector(`[data-renglon="${p.id}"]`))
+  const visible = (el) => el && el.getBoundingClientRect().width > 0
+  const cuenta = document.querySelector(".cotiza-barra .cifra")
+  const barra = conMovimiento() && visible(cuenta) ? cuenta : null
+  // Lo que está más abajo de la pantalla sale desde el borde, para que se vea de dónde viene.
+  const salidas = nuevos.map((p) => {
+    const foto = document.querySelector(`.cotiza-productos [data-producto="${p.id}"] [data-foto] > :is(img, svg)`)
+    const caja = foto?.getBoundingClientRect()
+    return caja?.width ? [foto, { left: caja.left, top: Math.max(8, Math.min(caja.top, window.innerHeight - 60)), width: caja.width, height: caja.height }] : null
+  })
+  flushSync(() => {
+    if (barra) camino(nuevos.length)
+    nuevos.forEach((p) => hoja.agregar(p))
+  })
+  nuevos.forEach((p) => destacar(p.id))
+  if (!conMovimiento()) return
+  const viajes = nuevos.map((p, i) => {
+    const destino = barra ?? [...document.querySelectorAll(`[data-renglon="${p.id}"] .hoja-mini`)].find(visible)
+    return destino && salidas[i] && new Promise((listo) => setTimeout(() => volar(...salidas[i], destino.getBoundingClientRect()).then(listo), i * 70))
+  })
+  Promise.all(viajes).then(() => barra && camino(-nuevos.length))
+}
+
 // Un paquete: cada cámara encendida en el plano sale hacia su renglón (o hacia la barra, en celular).
 export function agregarPaquete(renglones, poner) {
   const puntos = [...document.querySelectorAll('.plano-punto[aria-pressed="true"]')]

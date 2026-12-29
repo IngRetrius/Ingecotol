@@ -1,13 +1,14 @@
 import { enPesos } from "../../data/conPrecio"
-import { nombreGama } from "../../data/guias"
+import { gamaDe } from "../../data/guias"
 import { aviso } from "../../lib/catalogo"
+import { nombreCalidad } from "../../lib/impresoras"
 import { agregar } from "../../lib/movimiento"
 import Cantidad from "./Cantidad"
 import Foto from "./Foto"
 
 // La misma tarjeta en los dos modos: con precio, lo muestra; sin precio, se pide en la cotización.
-export default function Producto({ producto, enHoja, alAbrir, primero, viaja }) {
-  const { id, nombre, nombreTipo, marca, ref, opciones, precio, distingue, gama } = producto
+export default function Producto({ producto, enHoja, alAbrir, primero, viaja, uso }) {
+  const { id, nombre, nombreTipo, marca, ref, opciones, precio, distingue, gama, calidad, tipo } = producto
   const nota = aviso(producto)
   const varia = opciones.some((o) => o[2] > precio)
   return (
@@ -27,9 +28,10 @@ export default function Producto({ producto, enHoja, alAbrir, primero, viaja }) 
           precio && <p className="cotiza-ref">{nombreTipo}</p>
         )}
         {distingue?.length > 0 && <p className="cotiza-distingue">{distingue.join(", ")}</p>}
+        {calidad > 0 && !/original|gen[eé]ric/i.test(nombre) && <p className="cotiza-distingue">{nombreCalidad(tipo, calidad)}</p>}
         {gama > 0 && (
           <p className="cotiza-gama" data-nivel={gama}>
-            {nombreGama(gama)}
+            {gamaDe(producto, uso)}
           </p>
         )}
         {nota && <p className="cotiza-aviso">{nota}</p>}

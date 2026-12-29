@@ -1,8 +1,9 @@
 import { useRef, useState } from "react"
 import { enPesos } from "../../data/conPrecio"
-import { GAMAS, GUIAS, nombreGama, vale } from "../../data/guias"
+import { GAMAS, gamaDe, GUIAS, vale } from "../../data/guias"
 import useVentana from "../../hooks/useVentana"
 import { aviso } from "../../lib/catalogo"
+import { nombreCalidad, usaDe } from "../../lib/impresoras"
 import { agregar } from "../../lib/movimiento"
 import Imagen from "../common/Imagen"
 import Cantidad from "./Cantidad"
@@ -46,11 +47,11 @@ function Galeria({ producto, cual, alCambiar }) {
 }
 
 // Ficha de un producto, encima de la lista. Tiene su propia dirección (?ver=…): "Atrás" la cierra.
-export default function Ficha({ producto, renglones, alCerrar, menor, uso }) {
+export default function Ficha({ producto, renglones, alCerrar, menor, uso, consumible }) {
   const ventana = useRef(null)
   useVentana(ventana, true, alCerrar)
   const [foto, setFoto] = useState(0)
-  const { id, nombre, marca, ref, detalle, unidad, opciones, nombreTipo, precio, fotos, gama, guia } = producto
+  const { id, nombre, marca, ref, detalle, unidad, opciones, nombreTipo, precio, fotos, gama, guia, calidad, tipo, paraCuales } = producto
   const cual = (busca) => renglones.find((r) => r.id === busca)
   const nota = aviso(producto)
   return (
@@ -73,7 +74,9 @@ export default function Ficha({ producto, renglones, alCerrar, menor, uso }) {
               ["Marca", marca],
               ["Referencia", ref],
               ["Tipo", nombreTipo],
+              ["Calidad", calidad > 0 && nombreCalidad(tipo, calidad)],
               ["Se cotiza por", unidad],
+              ["Sirve para", paraCuales?.length > 0 && `${paraCuales[0].marca} ${paraCuales.map((x) => x.modelo).join(", ")}`],
             ].map(
               ([que, dato]) =>
                 dato && (
@@ -87,7 +90,7 @@ export default function Ficha({ producto, renglones, alCerrar, menor, uso }) {
           {gama > 0 && (
             <p className="ficha-gama">
               <span className="cotiza-gama" data-nivel={gama}>
-                {nombreGama(gama)}
+                {gamaDe(producto, uso)}
               </span>{" "}
               {gama === 1 ? "De los que menos cuestan." : `En general ${vale(guia, producto.usos.includes(uso) ? uso : producto.usos[0], gama).replace("Vale", "vale")}.`}{" "}
               {menor && (
@@ -95,6 +98,14 @@ export default function Ficha({ producto, renglones, alCerrar, menor, uso }) {
                   Ver gama {GAMAS[menor.nivel - 1][1]} {GUIAS[guia.id].usos[menor.uso].para}
                 </a>
               )}
+            </p>
+          )}
+          {consumible && (
+            <p className="ficha-gama">
+              Usa {usaDe(producto.impresora)}.{" "}
+              <a href={consumible.enlace} onClick={consumible.alIr}>
+                {producto.impresora.clase === "tinta" ? "Ver las tintas para esta impresora" : "Ver el tóner para esta impresora"}
+              </a>
             </p>
           )}
           {detalle.length > 0 && (

@@ -185,7 +185,7 @@
  {
   "id": "impresion",
   "nombre": "Impresión",
-  "total": 432,
+  "total": 376,
   "tipos": [
    [
     "impresoras",
@@ -200,12 +200,12 @@
    [
     "toner",
     "Tóner",
-    142
+    135
    ],
    [
     "tinta",
     "Tintas y cartuchos",
-    176
+    129
    ],
    [
     "papel",
@@ -215,7 +215,7 @@
    [
     "repuestos",
     "Repuestos",
-    37
+    35
    ]
   ]
  },

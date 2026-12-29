@@ -1,6 +1,8 @@
 import generadas from "../data/categorias.json"
 import { conPrecio } from "../data/conPrecio"
 import direccion from "../data/catalogo.json?url"
+import { impresoraDe, leerImpresoras } from "./impresoras"
+import { plano } from "./texto"
 
 // El catálogo (unos 290 KB comprimidos) se baja una sola vez, al abrir la tienda. Archivo generado: no se edita a mano.
 
@@ -22,22 +24,25 @@ for (const { id, nombre, tipos } of categorias) {
   for (const [tipo, nombreTipo] of tipos) DE_TIPO[`${id}/${tipo}`] = { categoria: id, tipo, nombreCategoria: nombre, nombreTipo }
 }
 
-export const plano = (texto) =>
-  texto
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/wi-fi/g, "wifi")
 const soloLetras = (texto) => plano(texto).replace(/[^a-z0-9]/g, "")
 
-function leer({ marcas, tipos, guias, productos }) {
-  const guiaDe = {}
+// Tintas y tóner no van por uso ni gama: se escogen por la impresora, y los dos bits dicen 1 genérico o 2 original.
+const CONSUMIBLES = { id: "consumibles", tipos: ["impresion/tinta", "impresion/toner"], usos: [] }
+
+function leer({ marcas, tipos, guias, compatibles, productos }) {
+  const impresoras = leerImpresoras(compatibles)
+  const modelosDe = compatibles.familias.map((_, n) => impresoras.filter((x) => x.familias.includes(n)))
+  const guiaDe = Object.fromEntries(CONSUMIBLES.tipos.map((tipo) => [tipo, CONSUMIBLES]))
   for (const [id, guia] of Object.entries(guias)) for (const tipo of guia.tipos) guiaDe[tipo] = { id, ...guia }
   const lista = productos.map(([id, nombre, marca, ref, tipo, avisos, detalle = "", unidad = "", opciones = 0], orden) => {
     const donde = DE_TIPO[tipos[tipo]]
     const enNombre = " " + plano(nombre).replace(/[^a-z0-9.+]+/g, " ") + " "
     const guia = guiaDe[tipos[tipo]]
     const usos = Math.floor(avisos / USOS)
+    const nivel = Math.floor(avisos / GAMA) % 4
+    const consumible = guia === CONSUMIBLES
+    const [color, ...sirve] = compatibles.de[id] ?? []
+    const paraCuales = [...new Set(sirve.flatMap((n) => modelosDe[n]))]
     return {
       id,
       orden,
@@ -49,7 +54,12 @@ function leer({ marcas, tipos, guias, productos }) {
       agotado: Boolean(avisos & AGOTADO),
       soloEuropa: Boolean(avisos & SOLO_EUROPA),
       guia,
-      gama: Math.floor(avisos / GAMA) % 4,
+      gama: consumible ? 0 : nivel,
+      calidad: consumible ? nivel : 0,
+      color: compatibles.colores[color] ?? "",
+      dibujo: consumible ? donde.tipo : undefined,
+      sirve,
+      paraCuales,
       usos: guia && usos ? guia.usos.filter((_, i) => usos & (1 << i)) : [],
       sinWindows: guia?.id === "computadores" && SIN_WINDOWS.test(` ${plano(`${nombre} ${detalle}`).replace(/[^a-z0-9]+/g, " ")} `),
       detalle: detalle ? detalle.split(" / ") : [],
@@ -57,11 +67,19 @@ function leer({ marcas, tipos, guias, productos }) {
       opciones: opciones || [],
       enNombre,
       enRef: soloLetras(ref),
+      enModelos: paraCuales.length ? ` ${paraCuales.flatMap((x) => x.claves).join(" ")} ` : "",
       enMarca: " " + plano(marcas[marca] ?? "") + " ",
       enTipo: " " + plano(`${donde.nombreTipo}`) + " ",
       enTodo: " " + plano(`${donde.nombreCategoria} ${detalle} ${opciones ? opciones.map(([, o]) => o).join(" ") : ""}`).replace(/[^a-z0-9.+]+/g, " ") + " ",
     }
   })
+  for (const p of lista) {
+    if (p.categoria !== "impresion" || p.tipo !== "impresoras") continue
+    p.impresora = impresoraDe(impresoras, p)
+    if (!p.impresora) continue
+    p.impresora.seVende = true
+    p.impresora.foto ??= p.foto
+  }
   for (const p of conPrecio) {
     lista.push({
       ...p,
@@ -90,7 +108,8 @@ function leer({ marcas, tipos, guias, productos }) {
     porId.set(producto.id, { producto })
     for (const [id, opcion] of producto.opciones) porId.set(id, { producto, opcion })
   }
-  return { lista, porId, guiaDe }
+  for (const [viejo, id] of compatibles.unidos) porId.set(viejo, porId.get(id)) // códigos de fichas que se unieron: sus enlaces siguen sirviendo
+  return { lista, porId, guiaDe, impresoras }
 }
 
 let pedido
@@ -210,6 +229,7 @@ const PREFERIDOS = [
   [/amplificador/, ["video-sonido/sonido"]],
   [/toma ?corriente|^tomas?$|enchufe/, ["electrico/tomas"]],
   [/toner/, ["impresion/toner"]],
+  [/^(tintas?|botellas?|cartuchos?)\b/, ["impresion/tinta"]],
   [/wifi|internet|router/, ["redes/wifi"]],
   [/^utp|cable utp/, ["cableado/cable", "cableado/patch"]],
 ]
@@ -267,6 +287,7 @@ function puntos(p, { palabra, formas }) {
   if (comienza(p.enTipo, formas)) total += 7
   if (comienza(p.enMarca, formas)) total += 9
   if (palabra.length > 2 && /\d/.test(palabra) && p.enRef.includes(soloLetras(palabra))) total += p.enRef === soloLetras(palabra) ? 60 : 14
+  if (p.enModelos && /\d/.test(palabra) && p.enModelos.includes(" " + soloLetras(palabra))) total += 6 // "tóner m141w": el que le sirve
   if (!total && comienza(p.enTodo, formas)) total += 2
   return total
 }

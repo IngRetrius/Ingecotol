@@ -8,6 +8,8 @@ export const GAMAS = [
   ["alta", "alta"],
 ]
 export const nombreGama = (nivel) => (nivel ? `Gama ${GAMAS[nivel - 1][1]}` : "")
+// En wifi y UPS cada uso tiene sus propias gamas ("porUso"): la básica de un servidor no es la básica de un computador, y se dice.
+export const gamaDe = ({ gama, guia, usos }, uso) => `${nombreGama(gama)}${guia.porUso ? ` ${GUIAS[guia.id].usos[usos.includes(uso) ? uso : usos[0]].para}` : ""}`
 
 export const GUIAS = {
   computadores: {
@@ -94,6 +96,31 @@ export const GUIAS = {
       color: { nombre: "A color", dice: "Guías, tareas y fotos", para: "a color", gamas: ["Tinta en botellas, para la casa", "Tinta en botellas; varias imprimen por las dos caras", "Para oficina, láser o para fotos"] },
       negro: { nombre: "Solo en negro", dice: "Textos y documentos", para: "solo en negro", gamas: ["Láser, para un puesto de trabajo", "Láser que también copia y escanea", "Para varias personas, por las dos caras"] },
       volumen: { nombre: "Mucho cada día", dice: "Secretarías y oficinas", para: "para imprimir mucho", gamas: ["Para imprimir mucho no alcanza", "Tinta, con alimentador de hojas", "Rápidas, con alimentador de hojas"] },
+    },
+  },
+  wifi: {
+    pregunta: "¿Dónde necesitas wifi?",
+    uno: { "": "Equipo wifi" },
+    basico: "básico",
+    gamas: ["Para navegar, clases y videos", "Más rápido, para varios equipos a la vez", "Para muchas personas conectadas a la vez"],
+    usos: {
+      casa: { nombre: "Una casa", dice: "Router para casa o apartamento", para: "para una casa", gamas: ["Para navegar, clases y videos", "Doble banda, para varios equipos a la vez", "Casi todos con wifi 6 o wifi 7"] },
+      pisos: { nombre: "Varios pisos", dice: "Donde la señal no llega", para: "para varios pisos", gamas: ["Repetidor: alarga la señal del router que ya tienes", "Dos o tres equipos que hacen una sola red", "Tres equipos, o dos más rápidos"] },
+      salones: { nombre: "Salones y oficinas", dice: "De techo o pared, con cable de red", para: "para salones y oficinas", gamas: ["Para un salón o una oficina", "Más rápidos, casi todos con wifi 6 o wifi 7", "Para muchas personas conectadas a la vez"] },
+      afuera: { nombre: "Patios y canchas", dice: "Resisten la lluvia", para: "para patios y canchas", gamas: ["Para un patio", "Más rápidos, para más personas", "Para muchas personas conectadas a la vez"] },
+      sim: { nombre: "Sin internet fijo", dice: "Funciona con una SIM de datos", para: "con SIM de datos", gamas: ["Para una casa o una finca", "Con un wifi más rápido", "Con wifi 6"] },
+    },
+  },
+  ups: {
+    pregunta: "¿Qué quieres proteger de los cortes de luz?",
+    uno: { "": "UPS" },
+    basico: "básica",
+    gamas: ["Unos minutos para guardar y apagar", "Más capacidad, para un corte más largo", "De marca reconocida o para rack"],
+    usos: {
+      computador: { nombre: "Un computador", dice: "Con su pantalla", para: "para un computador", gamas: ["Unos minutos para guardar y apagar", "Más capacidad, para un corte más largo", "Marca APC; algunas muestran la carga en una pantalla"] },
+      camaras: { nombre: "Cámaras e internet", dice: "Grabador, módem y router", para: "para cámaras e internet", gamas: ["Un grabador pequeño y el módem", "Más capacidad, para un corte más largo", "Marca APC; algunas muestran la carga en una pantalla"] },
+      varios: { nombre: "Varios equipos", dice: "Una oficina o una caja", para: "para varios equipos", gamas: ["Dos o tres computadores", "Más equipos a la vez", "Si necesitas más, escoge «Un servidor»"] },
+      servidor: { nombre: "Un servidor", dice: "No se corta ni un instante", para: "para un servidor", gamas: ["Un servidor pequeño", "Un servidor y equipos de red", "Para rack, o con más capacidad"] },
     },
   },
 }

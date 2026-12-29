@@ -405,6 +405,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
 /* Guía: para qué es y cuánto se quiere invertir. El presupuesto se lee en los dibujos: cuántos de los básicos vale. */
 .guia {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   padding: 0.5rem var(--margen) 0.5rem;
 }
@@ -537,6 +538,127 @@ html[data-llega="lista"] .cotiza-mesa::before {
 /* "Uno y medio": del segundo, solo la mitad va en tinta. */
 .guia-piezas > [data-media] {
   mask-image: linear-gradient(90deg, #000 50%, rgb(0 0 0 / 0.2) 0);
+}
+
+/* Siete o más: más pequeños, para que quepan sin alargar la opción. */
+.guia-piezas[data-muchas] > span {
+  width: 1.25rem;
+}
+
+/* Tintas y tóner: el modelo de la impresora. Al cambiarla, nunca queda debajo del buscador. */
+.guia > * {
+  scroll-margin: 6.5rem 0;
+}
+
+.guia-modelo {
+  display: grid;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.guia-modelo input {
+  width: 100%;
+  max-width: 24rem;
+  height: 3rem;
+  padding: 0 0.875rem;
+  border: 1.5px solid #6B7A90;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--texto);
+  font-size: 1.0625rem;
+}
+
+.guia-modelo input::placeholder {
+  color: #5A687C;
+}
+
+.guia-modelo input:focus-visible {
+  border-color: var(--azul);
+}
+
+.guia-modelo p {
+  color: var(--texto);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* Las marcas llegan hasta el borde, como los tipos: en celular se deslizan. */
+.guia .cotiza-fichas {
+  margin-inline: calc(-1 * var(--margen));
+}
+
+.guia-modelos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.guia-modelos button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  border: 1.5px solid var(--linea);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--azul);
+  font-size: 0.9375rem;
+}
+
+.guia-modelos button:hover {
+  border-color: var(--medio);
+}
+
+.guia-modelos [data-mas] {
+  border-color: transparent;
+  color: var(--medio);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.guia-escogida {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.875rem;
+  color: var(--azul);
+  line-height: 1.4;
+}
+
+.guia-escogida > span {
+  grid-row: span 2;
+  width: 4.5rem;
+  aspect-ratio: 1;
+}
+
+.guia-escogida :is(img, svg) {
+  width: 100%;
+  height: 100%;
+}
+
+.guia-escogida svg {
+  padding: 0.75rem;
+}
+
+.guia-escogida p {
+  align-self: end;
+  color: var(--texto);
+}
+
+.guia-escogida b {
+  display: block;
+  color: var(--azul);
+  font-family: var(--font-family-oswald);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.guia-escogida button {
+  justify-self: start;
+  align-self: start;
+  min-height: 2rem;
+  color: var(--medio);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .cotiza-sin-modelo {
@@ -1979,6 +2101,33 @@ html[data-llega="lista"] .cotiza-mesa::before {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* Cinco: tres y dos, sin dejar una sola abajo; en fila cuando caben. */
+  .guia-usos:has(> :nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .guia-usos:has(> :nth-child(5)) > * {
+    grid-column: span 2;
+  }
+
+  .guia-usos:has(> :nth-child(5)) > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  @media (min-width: 1368px) {
+    .guia-usos:has(> :nth-child(5)) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .guia-usos:has(> :nth-child(5)) > :nth-child(n) {
+      grid-column: auto;
+    }
+  }
+
+  .guia-gamas[data-dos] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   /* Los dibujos arriba, en la misma línea en las tres: la comparación es lo primero que se ve. */
   .guia-gamas .guia-opcion {
     grid-template: "piezas" auto "gama" auto "que" 1fr "vale" auto / minmax(0, 1fr);
@@ -2949,7 +3098,7 @@ html:has(.ajustes-total) {
   view-transition-name: ficha;
 }
 
-.cotiza-fichas button[aria-pressed="true"] {
+.cotiza-filtros > .cotiza-fichas:first-child button[aria-pressed="true"] {
   view-transition-name: filtro;
 }
 

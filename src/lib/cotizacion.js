@@ -103,7 +103,7 @@ const renglonDe = (producto, id, opcion, cantidad = 1) => ({
   ref: producto.ref,
   opcion,
   foto: producto.foto ?? null,
-  categoria: producto.categoria,
+  categoria: producto.dibujo ?? producto.categoria,
   gama: producto.gama || undefined,
   elegir: producto.elegir,
 })
