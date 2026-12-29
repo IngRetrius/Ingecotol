@@ -48,7 +48,7 @@ export default function Marco() {
   return (
     <div className="cotiza">
       <Header enTienda />
-      <div className="tienda-marco">
+      <div className="tienda-marco" data-sola={(conPrecios && !hay) || undefined}>
         <div className="tienda-estante">
           <Modos />
           <Outlet context={renglones} />

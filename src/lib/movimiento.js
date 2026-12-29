@@ -136,9 +136,9 @@ export function agregarJuego(productos) {
 export function agregarPaquete(renglones, poner) {
   const puntos = [...document.querySelectorAll('.plano-punto[aria-pressed="true"]')]
   const salidas = puntos.map((punto) => [punto.getBoundingClientRect(), punto.dataset.donde])
-  const fotos = Object.fromEntries(["interior", "exterior"].map((donde) => [donde, document.querySelector(`input[name="${donde}"]:checked + img`)]))
+  const fotos = Object.fromEntries(["interior", "exterior"].map((donde) => [donde, document.querySelector(`[data-pieza="${donde}"] img`)]))
   const visible = (el) => el && el.getBoundingClientRect().width > 0
-  const enBarra = conMovimiento() && getComputedStyle(document.querySelector(".cotiza-lado")).display === "none"
+  const enBarra = conMovimiento() && !window.matchMedia("(min-width: 1060px)").matches
   flushSync(() => {
     if (enBarra) camino(renglones.length)
     poner()
