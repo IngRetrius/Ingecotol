@@ -206,6 +206,7 @@ One store with two modes and **a single sheet** (owner's request, 2026-12-26: tw
 - `src/lib/cotizacion.js`: the sheet (`localStorage`) and the WhatsApp message. Ids: a number is the catalog, `p1`-`p6` have a price, `p11`-`p16` plus a letter (`a` no memory card, `b` 32 GB, `c` 128 GB) are installed cameras, `p17` is taking power to a camera, `x…` was typed by the customer. An id is never reused. What does not fit in the message travels in the `?lista=` link, so nothing is lost
 - The customer's name, school and city are never stored: they only go in the message
 - State lives in the URL (`c` category, `t` type, `m` brand, `q` search, `ver` product, `hoja` sheet on phones) so Back, reload and sharing work (`src/hooks/useEncima.js`)
+- **Choosing a filter never moves the page** (owner's request, 2026-12-28: every choice in the guide jumped back to the top). What was touched stays at the same height on the screen (`filtrar` in Cotizar.jsx). Only searching or opening another category goes to the start (`alInicio`)
 - Searching always covers the whole catalog: inside a category it would say something does not exist when it is in another one
 - WhatsApp opens through a real `<a>`: `window.open` gets blocked on phones
 - The page scrolls with `overflow-x: clip`, never `hidden`: it would stop the search bar and the sheet from staying in view

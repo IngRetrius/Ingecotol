@@ -79,7 +79,7 @@ export default function Cotizar() {
 
   // Filtros: cambian la dirección para que "Atrás", compartir y recargar funcionen.
   const ir = useCallback(
-    (cambios, { reemplazar = false, viewTransition = false } = {}) => {
+    (cambios, { reemplazar = false, viewTransition = false, alInicio = false } = {}) => {
       clearTimeout(espera.current) // una búsqueda a medio escribir no pisa lo que la persona acaba de tocar
       setParametros(
         (antes) => {
@@ -92,7 +92,7 @@ export default function Cotizar() {
         },
         { replace: reemplazar, preventScrollReset: true, viewTransition },
       )
-      if (inicio.current && inicio.current.getBoundingClientRect().top < 0) inicio.current.scrollIntoView({ behavior: "instant" })
+      if (alInicio && inicio.current && inicio.current.getBoundingClientRect().top < 0) inicio.current.scrollIntoView({ behavior: "instant" })
     },
     [setParametros],
   )
@@ -109,16 +109,30 @@ export default function Cotizar() {
     enfocar.current = true
     setEscrito("")
     if (cambios.c) flushSync(() => setUltimaCategoria(cambios.c))
-    ir({ q: "", m: "", t: "", u: "", g: "", ...cambios }, { viewTransition: true })
+    ir({ q: "", m: "", t: "", u: "", g: "", ...cambios }, { viewTransition: true, alInicio: true })
   }
-  const filtrar = (cambios) => ir(cambios, { viewTransition: true })
+  // Escoger un filtro no mueve la página: lo que se tocó queda en el mismo punto de la pantalla, aunque arriba cambie algo.
+  const tocado = useRef(null)
+  const ancla = useRef(null)
+  const alTocar = (e) => {
+    tocado.current = e.target.closest("button, select")
+  }
+  const filtrar = (cambios) => {
+    ancla.current = tocado.current && { boton: tocado.current, alto: tocado.current.getBoundingClientRect().top }
+    ir(cambios, { viewTransition: true })
+  }
+  useLayoutEffect(() => {
+    const { boton, alto } = ancla.current ?? {}
+    ancla.current = null
+    if (boton?.isConnected) window.scrollBy({ top: boton.getBoundingClientRect().top - alto, behavior: "instant" })
+  }, [c, t, m, u, g])
 
   const buscarTexto = (texto) => {
     if (texto.trim() === q) return
     clearTimeout(espera.current)
     enviado.current = texto.trim()
     // Se busca en todo el catálogo: dentro de una categoría parecería que no existe lo que está en otra.
-    ir({ q: texto.trim(), c: "", t: "", m: "", u: "", g: "" }, { reemplazar: Boolean(q) })
+    ir({ q: texto.trim(), c: "", t: "", m: "", u: "", g: "" }, { reemplazar: Boolean(q), alInicio: true })
   }
   const alEscribir = (texto) => {
     setEscrito(texto)
@@ -226,7 +240,7 @@ export default function Cotizar() {
           </form>
         </search>
 
-        <div className="cotiza-mesa" ref={inicio} tabIndex={-1}>
+        <div className="cotiza-mesa" ref={inicio} tabIndex={-1} onClickCapture={alTocar} onChangeCapture={alTocar}>
             {lista && !recibida && !fallo && (
               <p className="cotiza-recibida" role="status">
                 Abriendo la lista…
