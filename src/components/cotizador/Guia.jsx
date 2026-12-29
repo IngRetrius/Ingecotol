@@ -42,7 +42,7 @@ export default function Guia({ guia, uso, nivel, cuantos, alElegir }) {
           {GAMAS.map(([id, nombre], i) => {
             const vacia = !hay(uso, i + 1)
             return (
-              <button key={id} type="button" className="guia-opcion" aria-pressed={nivel === i + 1} disabled={vacia} onClick={() => alElegir({ u: uso, g: nivel === i + 1 ? "" : id })}>
+              <button key={id} type="button" className="guia-opcion" aria-pressed={nivel === i + 1} disabled={vacia} onClick={() => alElegir({ g: nivel === i + 1 ? "" : id })}>
                 <b>Gama {nombre}</b>
                 <span>{textos[i]}</span>
                 {!vacia && (

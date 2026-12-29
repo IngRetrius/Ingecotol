@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
-import { useSearchParams } from "react-router"
+import { UNSAFE_DataRouterContext as Enrutador, useSearchParams } from "react-router"
 
 const NADA = new URLSearchParams()
 const quieto = () => () => {}
@@ -9,7 +9,11 @@ const quieto = () => () => {}
 export function useParametros() {
   const [parametros, setParametros] = useSearchParams()
   const listo = useSyncExternalStore(quieto, () => true, () => false)
-  return [listo ? parametros : NADA, setParametros, listo]
+  // Se parte de lo último que se pidió: de afán, el toque anterior puede no estar pintado todavía y se perdería.
+  // La barra del navegador no sirve para saberlo: Safari la deja atrás cuando los cambios son muchos (main.jsx).
+  const { router } = useContext(Enrutador)
+  const cambiar = useCallback((que, opciones) => setParametros(typeof que === "function" ? que(new URLSearchParams(router.state.location.search)) : que, opciones), [router, setParametros])
+  return [listo ? parametros : NADA, cambiar, listo]
 }
 
 // Lo que se abre encima de la página (una ficha, la hoja en celular) tiene su propia dirección: "Atrás" lo cierra.

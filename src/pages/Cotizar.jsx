@@ -17,7 +17,7 @@ import { GAMAS, GUIAS, nombreGama } from "../data/guias"
 import { buscar, cargarCatalogo, categorias, CON_PRECIO, enMiles } from "../lib/catalogo"
 import { hoja, leerLista } from "../lib/cotizacion"
 import { CALIDADES, COLORES, juegoDe, nombreCalidad } from "../lib/impresoras"
-import { agregar, agregarJuego } from "../lib/movimiento"
+import { agregar, agregarJuego, llegan } from "../lib/movimiento"
 
 const POR_TANDA = 24
 // Con la categoría recién abierta, la guía es la de este tipo.
@@ -39,11 +39,15 @@ export default function Cotizar() {
   const t = p.get("t") ?? ""
   const m = p.get("m") ?? ""
   const q = p.get("q") ?? ""
-  const u = p.get("u") ?? ""
   const g = p.get("g") ?? ""
   const i = p.get("i") ?? ""
   const ver = Number(valor) || valor
   const lista = p.get("lista")
+  // La guía sale al entrar a la categoría o a un tipo que la tenga. Buscando, no: la persona ya sabe qué quiere.
+  const guia = c && !q ? catalogo?.guiaDe[`${c}/${t || PRINCIPAL[c]}`] : undefined
+  // Las tintas y el tóner se escogen por la impresora, no por el uso; "g" dice entonces si es genérico u original.
+  const porImpresora = guia?.id === "consumibles"
+  const u = porImpresora ? "" : (p.get("u") ?? "")
 
   const [escrito, setEscrito] = useState("")
   const buscado = useDeferredValue(q)
@@ -115,19 +119,27 @@ export default function Cotizar() {
     ir({ q: "", m: "", t: "", u: "", g: "", i: "", ...cambios }, { viewTransition: true, alInicio: true })
   }
   // Escoger un filtro no mueve la página: lo que se tocó queda en el mismo punto de la pantalla, aunque arriba cambie algo.
-  const tocado = useRef(null)
-  const ancla = useRef(null)
+  // Tampoco usa View Transition: mientras corre, tapa la página y se pierden los toques de quien va de afán.
+  const tocado = useRef({})
+  const antes = useRef(null)
+  const listado = useRef(null)
   const alTocar = (e) => {
-    tocado.current = e.target.closest("button, select")
+    const boton = e.target.closest("button, select")
+    // Un doble toque escoge la opción; no la escoge y la quita.
+    if (e.type === "click" && boton?.ariaPressed && boton === tocado.current.boton && e.timeStamp - tocado.current.hora < 300) return e.stopPropagation()
+    tocado.current = { boton, hora: e.timeStamp }
   }
   const filtrar = (cambios) => {
-    ancla.current = tocado.current && { boton: tocado.current, alto: tocado.current.getBoundingClientRect().top }
-    ir(cambios, { viewTransition: true })
+    const { boton } = tocado.current
+    antes.current = { boton, alto: boton?.getBoundingClientRect().top, tarjetas: new Set(listado.current?.children) }
+    ir(cambios)
   }
   useLayoutEffect(() => {
-    const { boton, alto } = ancla.current ?? {}
-    ancla.current = null
+    if (!antes.current) return
+    const { boton, alto, tarjetas } = antes.current
+    antes.current = null
     if (boton?.isConnected) window.scrollBy({ top: boton.getBoundingClientRect().top - alto, behavior: "instant" })
+    llegan(listado.current, tarjetas)
   }, [c, t, m, u, g, i])
 
   const buscarTexto = (texto) => {
@@ -160,10 +172,6 @@ export default function Cotizar() {
 
   const categoria = categorias.find((x) => x.id === c)
   const enPortada = !c && !q
-  // La guía sale al entrar a la categoría o a un tipo que la tenga. Buscando, no: la persona ya sabe qué quiere.
-  const guia = c && !q ? catalogo?.guiaDe[`${c}/${t || PRINCIPAL[c]}`] : undefined
-  // Las tintas y el tóner se escogen por la impresora; "g" dice entonces si es genérico u original.
-  const porImpresora = guia?.id === "consumibles"
   const impresora = porImpresora ? catalogo.impresoras.find((x) => x.id === i && x.clase === t) : undefined
   const nivel = porImpresora ? (impresora ? CALIDADES.indexOf(g) + 1 : 0) : guia?.porUso && !u ? 0 : GAMAS.findIndex(([id]) => id === g) + 1
   const vista = useMemo(() => {
@@ -362,7 +370,7 @@ export default function Cotizar() {
                     {q && (hallado.parcial || hallado.corregida) && vista.productos.length > 0 && <Pedir q={q} />}
 
                     {vista.productos.length > 0 ? (
-                      <ul className="cotiza-productos" style={{ viewTransitionName: zona("lista", llave) }}>
+                      <ul className="cotiza-productos" ref={listado} style={{ viewTransitionName: zona("lista", llave) }}>
                         {vista.productos.slice(0, cuantos).map((producto, i) => (
                           <Producto key={producto.id} producto={producto} enHoja={enLaHoja.get(producto.id)} alAbrir={alAbrir} primero={i < 4} viaja={ultimo === String(producto.id) && !ver} uso={u} />
                         ))}

@@ -17,6 +17,30 @@ export function destacar(id) {
   })
 }
 
+// Al pasar de una página a otra la animación tapa todo y se queda con los toques. El que llega cuando ya se ve lo nuevo
+// la termina de una vez y va a lo que la persona tocó. Los de antes se dejan perder: suelen ser un doble toque.
+let ultimoToque = 0
+export function noPerderToques() {
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.target !== document.documentElement || !document.activeViewTransition) return void (ultimoToque = e.timeStamp)
+      if (e.timeStamp - ultimoToque < 300 || e.metaKey || e.ctrlKey || e.shiftKey) return
+      document.activeViewTransition.skipTransition()
+      const debajo = document.elementFromPoint(e.clientX, e.clientY)?.closest("a, button, label, input")
+      debajo?.focus({ preventScroll: true })
+      debajo?.click()
+    },
+    true,
+  )
+}
+
+// Al filtrar, el producto que sigue en la lista no parpadea y los nuevos llegan sin que la lista quede en blanco.
+export function llegan(lista, estaban) {
+  if (!lista || !conMovimiento()) return
+  for (const tarjeta of lista.children) if (!estaban.has(tarjeta)) tarjeta.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 180, easing: SALE })
+}
+
 // Dos cajas: una lleva el avance a lo ancho y otra el alto. Con ritmos distintos, el camino sale curvo.
 function volar(foto, desde, hasta) {
   const caja = document.createElement("div")

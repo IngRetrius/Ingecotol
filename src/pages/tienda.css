@@ -3098,10 +3098,6 @@ html:has(.ajustes-total) {
   view-transition-name: ficha;
 }
 
-.cotiza-filtros > .cotiza-fichas:first-child button[aria-pressed="true"] {
-  view-transition-name: filtro;
-}
-
 .cotiza-buscador {
   view-transition-name: buscador;
 }

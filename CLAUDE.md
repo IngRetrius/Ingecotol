@@ -207,6 +207,9 @@ One store with two modes and **a single sheet** (owner's request, 2026-12-26: tw
 - The customer's name, school and city are never stored: they only go in the message
 - State lives in the URL (`c` category, `t` type, `m` brand, `q` search, `u` use, `g` level, `i` printer, `ver` product, `hoja` sheet on phones) so Back, reload and sharing work (`src/hooks/useEncima.js`)
 - **Choosing a filter never moves the page** (owner's request, 2026-12-28: every choice in the guide jumped back to the top). What was touched stays at the same height on the screen (`filtrar` in Cotizar.jsx). Only searching or opening another category goes to the start (`alInicio`)
+- **Filters never use View Transitions** (owner's report, 2026-12-28: tapping options quickly looked like the site was going down or reloading). While one runs it covers the page and swallows every tap (20 of 60 got through), and the list went blank each time. New cards fade in from 40 % (`llegan` in `src/lib/movimiento.js`); the ones that stay do not blink. A double tap on an option chooses it, it does not choose and remove it
+- Safari rejects more than 100 URL changes in 10 seconds and React Router answers by reloading the page: `main.jsx` catches it and brings the URL up to date later
+- Any mix of filters in the URL must open: a printer use (`u`) with toner or ink crashed the page until 2026-12-28. Each tap starts from the router state (`useParametros`), never from `window.location`
 - Searching always covers the whole catalog: inside a category it would say something does not exist when it is in another one
 - WhatsApp opens through a real `<a>`: `window.open` gets blocked on phones
 - The page scrolls with `overflow-x: clip`, never `hidden`: it would stop the search bar and the sheet from staying in view
@@ -239,7 +242,9 @@ One store with two modes and **a single sheet** (owner's request, 2026-12-26: tw
 - Each area is named after what it shows (`zona-…`): when the content changes, the old leaves before the new enters. A fixed name would show both texts on top of each other
 - The photo grows into the product window (`foto-producto`), and the category photo into its title (`foto-categoria`)
 - `src/lib/movimiento.js`: on adding, the photo flies to its row (or to the bar, whose number goes up when the photo arrives), and removed rows close
+- View Transitions stay for going from one page, category or product window to another. A tap that lands during one, 300 ms or more after the last, ends it and goes to what is underneath (`noPerderToques`)
 - Check changes frame by frame (animations slowed to 5 %), not at normal speed
+- Also tap quickly (every 80 to 350 ms) in Chromium and WebKit, and count that every tap did something
 
 ## Images
 
