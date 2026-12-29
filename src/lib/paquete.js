@@ -8,6 +8,8 @@ const RECOMENDADA = Object.fromEntries(["interior", "exterior"].map((d) => [d, c
 
 export const dePaquete = ({ puntos, memoria }) => ({ puntos, memoria, lejos: 0, ...RECOMENDADA })
 
+export const cuantas = (n) => (n === 1 ? "1 cámara" : `${n} cámaras`)
+
 export const camarasEn = (lugar, puntos, donde) => lugar.puntos.filter((p) => puntos.includes(p.id) && p.donde === donde)
 
 // Los renglones que van a la hoja: uno por cada cámara distinta, con los lugares donde se instala. "plano": de cuál salieron.
@@ -36,6 +38,18 @@ export function deLaHoja(lugar, renglones) {
 export const sumar = (renglones) => renglones.reduce((n, r) => n + r.precio * r.cantidad, 0)
 export const precioDePaquete = (lugar, paquete) => sumar(renglonesDe(lugar, dePaquete(paquete)))
 export const nombreMemoria = (id) => memorias.find((m) => m.id === id).nombre
+export const camaraDe = (renglon) => camaras.find((c) => renglon.id.startsWith(c.id))
+
+// Lo que se compra, en unidades: "3 cámaras de interior y 1 de exterior" y "4 memorias". Cada cámara lleva la suya.
+export function unidades(lugar, { puntos, memoria }) {
+  const [dentro, fuera] = ["interior", "exterior"].map((donde) => camarasEn(lugar, puntos, donde).length)
+  const n = dentro + fuera
+  return {
+    camaras: dentro && fuera ? `${cuantas(dentro)} de interior y ${fuera} de exterior` : `${cuantas(n)} de ${dentro ? "interior" : "exterior"}`,
+    memorias: memoria === "a" ? "sin memoria" : n === 1 ? "1\u00a0memoria" : `${n}\u00a0memorias`,
+    de: memoria === "a" ? "" : `\u00a0de\u00a0${nombreMemoria(memoria).replace(" ", "\u00a0")}`,
+  }
+}
 
 // ¿Lo escogido es uno de los paquetes fijos, tal cual?
 export function paqueteIgual(lugar, estado) {

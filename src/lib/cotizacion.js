@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react"
 import { WHATSAPP_VENTAS } from "../data/soluciones"
 import { enPesos, porIdConPrecio, precioDe } from "../data/conPrecio"
-import { instaladas } from "../data/paquetes"
+import { camaras, instaladas, memorias } from "../data/paquetes"
 
 // La hoja: una sola para toda la tienda, con lo que tiene precio y lo que hay que cotizar.
 // Se guarda en este navegador; los datos de la persona no.
@@ -11,6 +11,7 @@ import { instaladas } from "../data/paquetes"
 const LLAVE = "ingecotol-cotizacion"
 const VACIA = []
 const IDS_INSTALADAS = new Set(instaladas.flatMap((p) => [p.id, ...p.opciones.map((o) => o[0])]))
+const MEMORIA = new Map(camaras.flatMap((c) => memorias.map((m) => [`${c.id}${m.id}`, m])))
 export const TOPE = 9999
 
 // Por letras enteras: un emoji cortado por la mitad no se puede enviar.
@@ -68,7 +69,23 @@ function suscribir(avisar) {
 // Cámaras instaladas: la persona escoge dónde van. Si después cambia la cantidad en la hoja, ya no se sabe cuáles y no se dicen.
 export const esInstalada = (r) => IDS_INSTALADAS.has(r.id)
 export const lugaresDe = (r) => (r.lugares?.length === r.cantidad ? unir(r.lugares) : "")
-const unir = (nombres) => nombres.join(", ").replace(/, ([^,]*)$/, " y $1").toLowerCase()
+export const unir = (nombres) => nombres.join(", ").replace(/, ([^,]*)$/, " y $1").toLowerCase()
+
+// Lo que va debajo del nombre en la hoja. De una cámara instalada, cuántas memorias lleva y dónde queda cada una.
+export function detalleDe(r) {
+  const memoria = MEMORIA.get(r.id)
+  const lugares = lugaresDe(r)
+  if (!memoria) return r.opcion || [r.marca, r.ref].filter(Boolean).join(" ")
+  const lleva = memoria.mas ? `${r.cantidad === 1 ? "1 memoria" : `${r.cantidad} memorias`} de ${memoria.nombre}` : "Sin memoria"
+  return `${lleva}${lugares ? `. Para ${lugares}` : ""}`
+}
+
+// Un paquete se cuenta en cámaras y no en renglones: tres iguales son tres.
+export function cuentaDe(lista) {
+  const puestas = lista.filter((r) => MEMORIA.has(r.id)).reduce((n, r) => n + r.cantidad, 0)
+  if (puestas && lista.every(esInstalada)) return [puestas, puestas === 1 ? "cámara en tu hoja" : "cámaras en tu hoja"]
+  return [lista.length, lista.length === 1 ? "producto en tu hoja" : "productos en tu hoja"]
+}
 
 export const aMano = (r) => String(r.id).startsWith("x")
 export const totalDe = (lista) => lista.reduce((suma, r) => suma + (precioDe(r.id) ?? 0) * r.cantidad, 0)

@@ -2,18 +2,19 @@ import { useState } from "react"
 import { Link, useOutletContext } from "react-router"
 import Imagen from "../components/common/Imagen"
 import SEO from "../components/common/SEO"
+import Llevas from "../components/paquetes/Llevas"
 import Plano from "../components/paquetes/Plano"
 import Cifra from "../components/tienda/Cifra"
 import { enPesos } from "../data/conPrecio"
 import { camaras, corriente, lugares, memorias } from "../data/paquetes"
+import useAviso from "../hooks/useAviso"
 import { useParametros } from "../hooks/useEncima"
-import { esInstalada, hoja } from "../lib/cotizacion"
+import { esInstalada, hoja, unir } from "../lib/cotizacion"
 import { agregarPaquete, destacar } from "../lib/movimiento"
-import { camarasEn, dePaquete, deLaHoja, nombreMemoria, paqueteIgual, precioDePaquete, renglonesDe, sumar } from "../lib/paquete"
+import { camarasEn, cuantas, dePaquete, deLaHoja, paqueteIgual, precioDePaquete, renglonesDe, sumar, unidades } from "../lib/paquete"
 
 const CON_GRABADOR = "Cámaras cableadas con grabador, instaladas"
-const cuantas = (n) => (n === 1 ? "1 cámara" : `${n} cámaras`)
-const unir = (nombres) => nombres.join(", ").replace(/, ([^,]*)$/, " y $1")
+const enPalabras = ({ camaras, memorias, de }) => `${camaras}, ${memorias}${de}`
 
 // Lo que se escogió en cada lugar, mientras la página esté abierta: ir al catálogo y volver no lo borra.
 const recordado = new Map()
@@ -49,6 +50,9 @@ export default function Paquetes() {
     repintar((n) => n + 1)
   }
   const dentro = camarasEn(lugar, estado.puntos, "interior")
+  const lleva = mios.length ? unidades(lugar, estado) : null
+  const n = estado.puntos.length
+  const aviso = useAviso(lleva ? `${enPalabras(lleva)}, ${enPesos(total)}` : "Sin cámaras")
   const pidioGrabador = renglones.some((r) => r.nombre === CON_GRABADOR)
 
   return (
@@ -82,9 +86,7 @@ export default function Paquetes() {
                     <input type="radio" name="paquete" checked={escogido === paquete} onChange={() => poner(dePaquete(paquete))} />
                     <span>
                       <b>{paquete.nombre}</b>
-                      <span>
-                        {cuantas(paquete.puntos.length)}, memoria de {nombreMemoria(paquete.memoria)}
-                      </span>
+                      <span>{enPalabras(unidades(lugar, paquete))}</span>
                       {paquete.porque && <span className="paquetes-porque">El que recomendamos. {paquete.porque}</span>}
                     </span>
                     <b>{enPesos(precioDePaquete(lugar, paquete))}</b>
@@ -96,7 +98,7 @@ export default function Paquetes() {
                   igual ? "Ya está en tu hoja. Si cambias algo aquí, se actualiza sola." : "Toca el plano para poner o quitar cámaras."
                 ) : (
                   <>
-                    <b>A tu medida</b> {unir(lugar.puntos.filter((x) => estado.puntos.includes(x.id)).map((x) => x.nombre))}
+                    <b>A tu medida,</b> para {unir(lugar.puntos.filter((x) => estado.puntos.includes(x.id)).map((x) => x.nombre))}
                   </>
                 )}
               </p>
@@ -105,6 +107,8 @@ export default function Paquetes() {
         </div>
 
         <div className="cotiza-mesa">
+          {lleva && <Llevas key={lugar.id} lugar={lugar} estado={estado} renglones={mios} />}
+
           <section className="ajustes" aria-labelledby="ajustes-titulo">
             <h2 id="ajustes-titulo">Ajústalo a tu gusto</h2>
             {["interior", "exterior"].map((donde) => {
@@ -113,11 +117,12 @@ export default function Paquetes() {
               return (
                 <fieldset key={donde} className="ajustes-camaras">
                   <legend>
-                    Cámara de {donde} <span>{unir(aqui.map((x) => x.nombre))}</span>
+                    {cuantas(aqui.length)} de {donde} <span>para {unir(aqui.map((x) => x.nombre))}</span>
                   </legend>
                   <div>
                     {camaras
                       .filter((c) => c.donde === donde)
+                      .map((c) => ({ ...c, vale: c.precio + memorias.find((m) => m.id === estado.memoria).mas }))
                       .map((c) => (
                         <label key={c.id} data-camara={c.id}>
                           <input type="radio" name={donde} checked={estado[donde] === c.id} onChange={() => poner({ [donde]: c.id })} />
@@ -130,7 +135,12 @@ export default function Paquetes() {
                             ))}
                           </span>
                           <span className="cotiza-precio">
-                            {enPesos(c.precio + memorias.find((m) => m.id === estado.memoria).mas)} <small>cada una, instalada</small>
+                            {enPesos(c.vale)} <small>{aqui.length > 1 ? "cada una, instalada" : "instalada"}</small>
+                            {aqui.length > 1 && (
+                              <small className="ajustes-cuenta">
+                                Las {aqui.length}: {enPesos(c.vale * aqui.length)}
+                              </small>
+                            )}
                           </span>
                         </label>
                       ))}
@@ -140,13 +150,26 @@ export default function Paquetes() {
             })}
 
             <fieldset className="ajustes-memoria">
-              <legend>Memoria para grabar</legend>
+              <legend>
+                {n > 0 && estado.memoria !== "a" ? (
+                  <>
+                    {n === 1 ? "1 memoria" : `${n} memorias`} para grabar, <span>{n === 1 ? "en la cámara" : "una en cada cámara"}</span>
+                  </>
+                ) : (
+                  "Memoria para grabar"
+                )}
+              </legend>
               <div>
                 {memorias.map((m) => (
                   <label key={m.id}>
                     <input type="radio" name="memoria" checked={estado.memoria === m.id} onChange={() => poner({ memoria: m.id })} />
                     <span>
                       <b>{m.nombre}</b> {m.mas > 0 && <span>+ {enPesos(m.mas)} por cámara</span>}
+                      {m.mas > 0 && n > 1 && (
+                        <span className="ajustes-cuenta">
+                          Las {n}: {enPesos(m.mas * n)}
+                        </span>
+                      )}
                     </span>
                     <span>{m.texto}</span>
                   </label>
@@ -163,14 +186,14 @@ export default function Paquetes() {
                   </p>
                 </div>
                 <div className="cotiza-cantidad" role="group" aria-labelledby="toma-titulo">
-                  <button type="button" disabled={!estado.lejos} onClick={() => poner({ lejos: estado.lejos - 1 })} aria-label="Una cámara menos con la toma lejos">
+                  <button type="button" aria-disabled={!estado.lejos} onClick={() => estado.lejos && poner({ lejos: estado.lejos - 1 })} aria-label="Una cámara menos con la toma lejos">
                     <span aria-hidden="true">−</span>
                   </button>
                   <output aria-live="polite">
                     <Cifra valor={estado.lejos} />
                     <span className="sr-only"> cámaras con la toma lejos</span>
                   </output>
-                  <button type="button" disabled={estado.lejos >= dentro.length} onClick={() => poner({ lejos: estado.lejos + 1 })} aria-label="Una cámara más con la toma lejos">
+                  <button type="button" aria-disabled={estado.lejos >= dentro.length} onClick={() => estado.lejos < dentro.length && poner({ lejos: estado.lejos + 1 })} aria-label="Una cámara más con la toma lejos">
                     <span aria-hidden="true">+</span>
                   </button>
                 </div>
@@ -236,11 +259,21 @@ export default function Paquetes() {
 
         <div className="ajustes-total" data-igual={igual || undefined}>
           <p>
-            <span>{mios.length ? `${cuantas(estado.puntos.length)}, ${lugar.nombre.toLowerCase()}` : "Pon una cámara en el plano"}</span>
-            <b>
-              <Cifra valor={total}>{enPesos(total)}</Cifra>
-            </b>
+            {lleva ? (
+              <>
+                {lleva.camaras}, {lleva.memorias}
+                <span>{lleva.de}</span>
+              </>
+            ) : (
+              "Pon una cámara en el plano"
+            )}
           </p>
+          <b>
+            <Cifra valor={total}>{enPesos(total)}</Cifra>
+          </b>
+          <span className="sr-only" role="status">
+            {aviso}
+          </span>
           <button type="button" className="cotiza-agregar" aria-disabled={igual || !mios.length} onClick={() => !igual && mios.length && agregarPaquete(mios, () => hoja.paquete(mios))}>
             {igual ? "Está en tu hoja" : enHoja.length ? "Cambiar por este" : "Agregar a tu hoja"}
           </button>

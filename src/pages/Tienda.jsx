@@ -10,7 +10,7 @@ import PieTienda from "../components/tienda/PieTienda"
 import { MODOS } from "../data/modos"
 import { lugares } from "../data/paquetes"
 import { cargarCatalogo, categorias, enMiles } from "../lib/catalogo"
-import { useHoja } from "../lib/cotizacion"
+import { cuentaDe, useHoja } from "../lib/cotizacion"
 import { dePaquete, desde } from "../lib/paquete"
 import "./tienda.css"
 
@@ -24,7 +24,7 @@ let ultima = ""
 // Entrada de la tienda: se escoge cómo comprar, y de una vez el lugar, la categoría o lo que se busca.
 // Lo que se toca es lo que sigue en la otra página: el plano crece, la foto pasa al título, el buscador sube.
 export default function Tienda() {
-  const hay = useHoja().length
+  const [hay, que] = cuentaDe(useHoja())
   const navegar = useNavigate()
   const [tocada, setTocada] = useState(() => ultima)
   const [paquetes, producto] = MODOS
@@ -73,7 +73,7 @@ export default function Tienda() {
           <p>
             {hay ? (
               <>
-                Tienes {hay === 1 ? "un producto" : `${hay} productos`} en tu hoja.{" "}
+                Tienes {hay} {que}.{" "}
                 <Link to="/tienda/cotizar" viewTransition className="entrada-seguir" onClick={seguir}>
                   Revisar tu lista
                 </Link>

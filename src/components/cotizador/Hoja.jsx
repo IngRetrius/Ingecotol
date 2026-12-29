@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { enPesos, porIdConPrecio, precioDe } from "../../data/conPrecio"
 import { WHATSAPP_VENTAS } from "../../data/soluciones"
-import { aMano, enlaceWhatsApp, hoja, lugaresDe, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
+import { aMano, detalleDe, enlaceWhatsApp, hoja, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
 import { destacar, quitar } from "../../lib/movimiento"
 import Imagen from "../common/Imagen"
 import Cifra from "../tienda/Cifra"
@@ -125,7 +125,7 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
                 <Mini renglon={r} />
                 <div>
                   <span className="hoja-nombre">{r.nombre}</span>
-                  <span className="cotiza-ref">{aMano(r) ? "Escrito por ti" : [r.opcion, lugaresDe(r)].filter(Boolean).join(", ") || [r.marca, r.ref].filter(Boolean).join(" ")}</span>
+                  <span className="cotiza-ref">{aMano(r) ? "Escrito por ti" : detalleDe(r)}</span>
                 </div>
                 <div className="hoja-cuentas">
                   <Cantidad id={r.id} cantidad={r.cantidad} nombre={r.nombre} minimo={1} />

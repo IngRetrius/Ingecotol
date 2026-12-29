@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router"
 import useEncima from "../../hooks/useEncima"
 import useVentana from "../../hooks/useVentana"
 import { enPesos } from "../../data/conPrecio"
-import { porCotizar, totalDe, useHoja } from "../../lib/cotizacion"
+import { cuentaDe, porCotizar, totalDe, useHoja } from "../../lib/cotizacion"
 import { useEnCamino } from "../../lib/movimiento"
 import Hoja from "../cotizador/Hoja"
 import Cifra from "./Cifra"
@@ -42,6 +42,7 @@ export default function Marco() {
   // Mientras las fotos van en camino la barra no abre: el segundo toque de un doble toque en "Agregar" cae sobre ella.
   const llegaron = Math.max(0, hay - useEnCamino())
   const total = llegaron === hay && !porCotizar(renglones) ? totalDe(renglones) : 0
+  const [cuenta, que] = cuentaDe(renglones.slice(0, llegaron))
   const props = { renglones, datos, setDatos, quitado, setQuitado, conPrecios }
 
   return (
@@ -60,10 +61,10 @@ export default function Marco() {
 
       <button type="button" className="cotiza-barra foco-claro" data-abierta={Boolean(enHoja)} data-vacia={!llegaron} data-sin={!hay || undefined} onClick={() => llegaron === hay && abrir("1")}>
         <span className="cotiza-barra-cuenta">
-          <Cifra valor={llegaron} />
+          <Cifra valor={cuenta} />
         </span>
         <span>
-          {llegaron ? (llegaron === 1 ? "producto en tu hoja" : "productos en tu hoja") : "Tu hoja está vacía"}
+          {llegaron ? que : "Tu hoja está vacía"}
           {total > 0 && (
             <strong>
               <Cifra valor={total}>{enPesos(total)}</Cifra>
@@ -73,7 +74,7 @@ export default function Marco() {
         <b>{llegaron ? <>Revisar<i> y enviar</i></> : "Ver"}</b>
       </button>
       <p className="sr-only" role="status">
-        {hay > 0 ? `${hay} en tu hoja${total ? `, ${enPesos(total)}` : ""}` : ""}
+        {hay > 0 ? `${cuentaDe(renglones).join(" ")}${total ? `, ${enPesos(total)}` : ""}` : ""}
       </p>
 
       {enHoja && <HojaEnCelular {...props} alCerrar={cerrar} />}

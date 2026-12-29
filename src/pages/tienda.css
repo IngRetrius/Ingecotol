@@ -2127,12 +2127,98 @@ html[data-llega="lista"] .cotiza-mesa::before {
   color: var(--azul);
 }
 
-.paquetes-medida b {
-  margin-right: 0.25rem;
-}
-
 .cotiza-mesa > section + section {
   margin-top: 1rem;
+}
+
+/* Lo que llevas: tantas piezas dibujadas como unidades se compran. */
+.llevas {
+  padding-top: 1rem;
+}
+
+.llevas ul {
+  display: grid;
+  border-top: 1px solid var(--linea);
+}
+
+.llevas li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  gap: 0 1rem;
+  padding: 0.75rem var(--margen);
+}
+
+.llevas li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.llevas-piezas {
+  grid-area: 1 / 2 / span 3;
+  display: grid;
+  grid-template-columns: repeat(2, 2.5rem);
+  gap: 0.25rem;
+  align-self: center;
+}
+
+.llevas-piezas > span:only-child {
+  grid-column: 2;
+}
+
+.llevas-piezas :is(img, svg) {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.llevas-piezas path {
+  fill: var(--azul);
+}
+
+.llevas-piezas text {
+  fill: #fff;
+  font-family: var(--font-family-oswald);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.llevas-piezas .llevas-enchufe path {
+  fill: none;
+  stroke: var(--azul);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.llevas [data-sin] path {
+  fill: none;
+  stroke: #6B7A90;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.llevas h3 {
+  font-family: var(--font-family-oswald);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.llevas p {
+  color: var(--texto);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.llevas-precio > * {
+  white-space: nowrap;
+}
+
+.llevas-precio b {
+  margin-right: 0.25rem;
+  color: var(--azul);
+  font-variant-numeric: tabular-nums;
 }
 
 .ajustes {
@@ -2156,10 +2242,6 @@ html[data-llega="lista"] .cotiza-mesa::before {
 .ajustes legend span {
   color: var(--texto);
   font-weight: 400;
-}
-
-.ajustes legend span::before {
-  content: "para ";
 }
 
 .ajustes fieldset > div {
@@ -2212,6 +2294,12 @@ html[data-llega="lista"] .cotiza-mesa::before {
   grid-area: precio;
 }
 
+.ajustes .ajustes-cuenta {
+  display: block;
+  color: var(--azul);
+  font-size: 0.9375rem;
+}
+
 /* La marca de lo escogido: el mismo punto rojo que la cámara tiene en el plano. */
 :is(.ajustes, .paquetes-lista) label::before {
   content: "";
@@ -2256,6 +2344,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
 
 .ajustes-memoria label {
   display: grid;
+  align-content: start;
   gap: 0.125rem;
   padding: 0.75rem calc(var(--margen) + 2rem) 0.75rem var(--margen);
 }
@@ -2298,10 +2387,10 @@ html[data-llega="lista"] .cotiza-mesa::before {
   position: sticky;
   bottom: 0;
   z-index: 20;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   padding: 0.625rem var(--margen);
   border-top: 3px solid var(--azul);
   background: #fff;
@@ -2336,17 +2425,17 @@ html:has(.ajustes-total) {
   }
 }
 
-.ajustes-total p {
+.ajustes-total > p {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
   line-height: 1.25;
 }
 
-.ajustes-total p > span {
-  display: block;
-  color: var(--texto);
-  font-size: 0.875rem;
+.ajustes-total > p > span {
+  display: none;
 }
 
-.ajustes-total p > b {
+.ajustes-total > b {
   font-family: var(--font-family-oswald);
   font-size: 1.5rem;
   font-weight: 500;
@@ -2478,12 +2567,64 @@ html:has(.ajustes-total) {
   }
 
   .ajustes-total {
-    justify-content: flex-end;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 1.5rem;
   }
 
-  .ajustes-total p {
-    text-align: right;
+  .ajustes-total > p {
+    grid-column: auto;
+    font-size: 1rem;
+  }
+
+  .ajustes-total > p > span {
+    display: inline;
+  }
+
+  .llevas ul {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .llevas li {
+    display: block;
+    grid-row: 1;
+    padding-block: 1rem;
+  }
+
+  .llevas li + li {
+    border-top: 0;
+    border-left: 1px solid var(--linea);
+  }
+
+  .llevas-piezas {
+    display: flex;
+    gap: 0.625rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .llevas-piezas > span {
+    flex: 0 1 3rem;
+    min-width: 0;
+  }
+
+  .llevas-piezas :is(img, svg) {
+    width: 100%;
+    height: 3.25rem;
+  }
+
+  /* La corriente, si va con las otras tres, queda en su propio renglón. */
+  .llevas li:nth-child(4) {
+    display: grid;
+    grid-area: 2 / 1 / auto / span 3;
+    grid-template-columns: auto minmax(0, 1fr);
+    border-top: 1px solid var(--linea);
+    border-left: 0;
+  }
+
+  .llevas li:nth-child(4) .llevas-piezas {
+    grid-column: 1;
+    width: 2.5rem;
+    margin: 0;
   }
 
   .paquetes-claro > div {
