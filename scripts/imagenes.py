@@ -27,6 +27,8 @@ GRUPOS = [
     ("inicio/sede-apagada-2000.webp", [800, 1100, 1500, 2000]),
     ("inicio/sede-encendida-2000.webp", [800, 1100, 1500, 2000]),
     ("clientes/tolima-1280.webp", [640, 960, 1280]),
+    ("clientes/ibague-relieve.webp", [480, 800, 1400]),
+    ("clientes/ibague-software.webp", [640, 1000, 1400, 1920]),
 ]
 
 

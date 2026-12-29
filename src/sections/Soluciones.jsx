@@ -14,10 +14,10 @@ const ANCHO_FOTO = "(min-width: 1024px) 54vw, 95vw"
 const enlaceWhatsApp = (titulo) =>
   `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(`Hola, quiero cotizar ${titulo.toLowerCase()}.`)}`
 
-export default function Soluciones() {
+// La solución elegida vive en SolucionesYClientes: también cambia lo que muestra Clientes.
+export default function Soluciones({ activa, alElegir }) {
   // La solución elegida cambia el texto enseguida; la foto cambia cuando el cable llega a la palabra (CableSolucion avisa).
   // La foto anterior se queda debajo mientras la nueva se enciende.
-  const [activa, setActiva] = useState(0)
   const [foto, setFoto] = useState({ actual: 0, anterior: null })
   const conectar = useCallback((indice) => setFoto((previo) => (previo.actual === indice ? previo : { actual: indice, anterior: previo.actual })), [])
   // Al abrir la página solo se baja la foto que se ve; las otras, cuando la sección entra en pantalla,
@@ -67,7 +67,7 @@ export default function Soluciones() {
     pendiente.current = indice
     espera.current = setTimeout(() => {
       pendiente.current = null
-      setActiva(indice)
+      alElegir(indice)
     }, ESPERA_PUNTERO)
   }
 
@@ -82,7 +82,7 @@ export default function Soluciones() {
     if (destino === undefined) return
     evento.preventDefault()
     cancelarEspera()
-    setActiva(destino)
+    alElegir(destino)
     pestanas.current[destino]?.focus({ preventScroll: true })
   }
 
@@ -107,7 +107,7 @@ export default function Soluciones() {
               aria-controls={`panel-${solucion.id}`}
               aria-selected={indice === activa}
               tabIndex={indice === activa ? 0 : -1}
-              onClick={() => { cancelarEspera(); setActiva(indice) }}
+              onClick={() => { cancelarEspera(); alElegir(indice) }}
               onPointerMove={(evento) => alMover(evento, indice)}
               onPointerLeave={cancelarEspera}
             >

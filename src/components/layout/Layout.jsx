@@ -3,8 +3,7 @@ import SEO from "../common/SEO";
 import { useLayoutEffect, useRef } from "react";
 import Home from "../../sections/Home";
 import About from "../../sections/About";
-import Soluciones from "../../sections/Soluciones";
-import Clientes from "../../sections/Clientes";
+import SolucionesYClientes from "../../sections/SolucionesYClientes";
 import Contact from "../../sections/Contact";
 import { ReactLenis } from 'lenis/react'
 import { useEffect } from "react";
@@ -64,8 +63,7 @@ export default function Layout() {
 
         <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-grow pt-16 md:pt-20 outline-none [view-transition-name:inicio]">
           <Home />
-          <Soluciones />
-          <Clientes />
+          <SolucionesYClientes />
           <LlamadoTienda />
           <About />
           <Portfolio />

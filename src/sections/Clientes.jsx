@@ -1,57 +1,78 @@
 import { useState } from "react"
 import MapaTolima from "../components/common/MapaTolima"
-import { colegios } from "../data/clientes"
-import { ENLACE_VISITA } from "../data/soluciones"
+import { trabajos } from "../data/clientes"
+import { ENLACE_VISITA, soluciones } from "../data/soluciones"
 
-const grupos = [
-  { titulo: "Ibagué", clientes: colegios.filter((c) => c.municipio === "Ibagué") },
-  { titulo: "Otros municipios", clientes: colegios.filter((c) => c.municipio !== "Ibagué"), conMunicipio: true },
-]
-
-export default function Clientes() {
+// Prueba de lo que se eligió en Soluciones: el título, la lista y el mapa cambian con `solucion` (textos en src/data/clientes.js).
+// Quien llega directo por el menú la cambia aquí mismo, y también cambia arriba.
+export default function Clientes({ solucion, alElegir }) {
   const [activo, setActivo] = useState(null) // municipio señalado en el mapa o en la lista
+  const { id } = soluciones[solucion]
+  const { titulo, texto, listas = [], cierre, foto } = trabajos[id]
+  const senalar = (municipio) =>
+    municipio && {
+      "data-activo": activo === municipio,
+      onPointerEnter: (e) => e.pointerType === "mouse" && setActivo(municipio),
+      onPointerLeave: (e) => e.pointerType === "mouse" && setActivo(null),
+    }
 
   return (
-    <section id="clientes-section" className="clientes" aria-labelledby="clientes-titulo">
+    <section id="clientes-section" className="clientes" data-solucion={id} aria-labelledby="clientes-titulo">
       <div className="clientes-cuadro">
-        <div className="clientes-texto">
-          <h2 id="clientes-titulo">+{colegios.length} colegios del Tolima ya nos contrataron</h2>
-          <p>Trabajos en Ibagué desde 2009 y en otros siete municipios.</p>
-        </div>
-
-        <MapaTolima activo={activo} alActivar={setActivo} />
-
-        <div className="clientes-listas">
-          {grupos.map(({ titulo, clientes, conMunicipio }) => (
-            <div key={titulo}>
-              <h3>{titulo}</h3>
-              <ul>
-                {clientes.map(({ nombre, municipio, escudo }) => (
-                  <li
-                    key={nombre}
-                    data-activo={activo === municipio}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setActivo(municipio)}
-                    onPointerLeave={(e) => e.pointerType === "mouse" && setActivo(null)}
-                  >
-                    {escudo && <img src={escudo} alt="" loading="lazy" />}
-                    <span>
-                      {nombre}
-                      {conMunicipio && <small>{municipio}</small>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <div className="clientes-cual" role="group" aria-label="Ver nuestro trabajo con">
+          {soluciones.map((s, indice) => (
+            <button key={s.id} type="button" aria-pressed={indice === solucion} onClick={() => { setActivo(null); alElegir(indice) }}>
+              {trabajos[s.id].corto}
+            </button>
           ))}
         </div>
 
+        <div className="clientes-texto">
+          <h2 id="clientes-titulo">{titulo}</h2>
+          {texto && <p>{texto}</p>}
+        </div>
+
+        <MapaTolima solucion={id} activo={activo} alActivar={setActivo} />
+
+        {listas.length > 0 && (
+          <div className="clientes-listas">
+            {listas.map(({ titulo, filas, pasos }) => {
+              const Lista = pasos ? "ol" : "ul"
+              return (
+                <div key={titulo}>
+                  <h3>{titulo}</h3>
+                  <Lista>
+                    {filas.map(({ nombre, municipio, detalle, escudo }) => (
+                      <li key={nombre} {...senalar(municipio)}>
+                        {escudo && <img src={escudo} alt="" loading="lazy" />}
+                        <span>
+                          {nombre}
+                          {detalle && <small>{detalle}</small>}
+                        </span>
+                      </li>
+                    ))}
+                  </Lista>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
         <div className="clientes-cierre">
-          <p>Trabajando de la mano con más de 50 empresas en el Tolima</p>
+          {cierre && <p>{cierre}</p>}
           <a className="inicio-boton" href={ENLACE_VISITA} target="_blank" rel="noopener noreferrer">
             Agende su visita gratis en Ibagué
           </a>
         </div>
-        <p className="clientes-fuente">Mapa: DANE, geoBoundaries (CC BY 4.0) y SRTM.</p>
+        <p className="clientes-fuente">
+          Mapa: DANE, geoBoundaries (CC BY 4.0) y SRTM.
+          {foto && (
+            <>
+              {" "}Foto satelital: <a href={foto.enlace} target="_blank" rel="noopener noreferrer">{foto.nombre}</a>, de {foto.autor} ({foto.nota}),{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+            </>
+          )}
+        </p>
       </div>
     </section>
   )

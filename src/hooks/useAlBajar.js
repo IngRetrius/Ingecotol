@@ -23,6 +23,21 @@ export default function useAlBajar(ref, animar) {
 export function useMedidasAlBajar(ref) {
   useLenis(ScrollTrigger.update)
 
+  // Para medir, ScrollTrigger sube la página a 0 y la devuelve a donde estaba. Con el desplazamiento suave de CSS encendido,
+  // en Safari esa vuelta era un viaje que se cortaba, y la página se quedaba arriba: mientras mide, va sin suavidad.
+  useEffect(() => {
+    const raiz = document.documentElement
+    const seca = () => { raiz.style.scrollBehavior = "auto" }
+    const suave = () => requestAnimationFrame(() => { raiz.style.scrollBehavior = "" })
+    ScrollTrigger.addEventListener("refreshInit", seca)
+    ScrollTrigger.addEventListener("refresh", suave)
+    return () => {
+      ScrollTrigger.removeEventListener("refreshInit", seca)
+      ScrollTrigger.removeEventListener("refresh", suave)
+      raiz.style.scrollBehavior = ""
+    }
+  }, [])
+
   useEffect(() => {
     let alto = ref.current.offsetHeight
     let espera

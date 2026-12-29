@@ -876,7 +876,7 @@ html {
 /* === CLIENTES === */
 /* El relieve del Tolima con los municipios donde hay trabajos encendidos (MapaTolima.jsx). */
 .clientes {
-  padding: 3.5rem 1.25rem 3rem;
+  padding: 1.5rem 1.25rem 3rem;
   background: #fff;
   color: #4A5568;
   overflow: hidden;
@@ -904,87 +904,354 @@ html {
   line-height: 1.5;
 }
 
-/* Los nombres del lado derecho quedan por fuera de la imagen. */
+/* Los nombres del lado derecho quedan por fuera de la imagen. 1060 / 1596 es la caja de mapaTolima.js.
+   Cómo cambia: todo sale de Ibagué y vuelve a Ibagué. data-vista es lo que se ve y data-desde, de dónde viene.
+   El mapa, las dos imágenes de Ibagué y su nombre se mueven con el mismo ritmo, y por eso calzan en todo el camino. */
 .mapa {
   position: relative;
   width: min(86%, 30rem);
+  aspect-ratio: 1060 / 1596;
   margin: 1.5rem 0 0.5rem;
   isolation: isolate;
+  /* Centro de las imágenes de Ibagué en el mapa, en partes del ancho y del alto. */
+  --ix: 0.5269;
+  --iy: 0.3368;
+  /* Al acercarse: cuánto (--z), aplastado por la inclinación (--zy, cos 50°) y a qué parte del cuadro va ese centro. */
+  --z: 3.45;
+  --zy: calc(var(--z) * 0.6428);
+  --cx: 0.58;
+  --cy: 0.36;
+  /* Ibagué en relieve, en grande: cuántas veces lo que mide en el mapa. */
+  --veces: 2.15;
+  /* Lo que se sale el lienzo del cuadro, para que el mapa que se acerca no se corte en seco. */
+  --izq: 1.25rem;
+  --der: 50vw;
+  --alto: 0rem;
+  /* Dónde va Ibagué (--px, --py) y de qué tamaño (--e, --ey). */
+  --px: var(--ix);
+  --py: var(--iy);
+  --e: 1;
+  --ey: 1;
+  /* Esperas: lo que se mueve (--sale) y lo que se enciende después (--espera), de a un municipio cada --paso. */
+  --sale: 0ms;
+  --espera: 0ms;
+  --paso: 130ms;
+  --viaje: transform 0.9s cubic-bezier(0.4, 0, 0.1, 1) var(--sale);
+  transition: aspect-ratio 0.9s cubic-bezier(0.4, 0, 0.1, 1);
 }
 
-.mapa img,
-.mapa svg {
+.mapa[data-vista="gobierno"] {
+  --e: var(--veces);
+  --ey: var(--veces);
+}
+
+.mapa[data-vista="software"] {
+  --e: var(--z);
+  --ey: var(--zy);
+  --px: var(--cx);
+  --py: var(--cy);
+}
+
+/* Primero se recoge lo que estaba encendido y después sale Ibagué. */
+.mapa:is([data-desde="educativas"], [data-desde="corporativas"]) {
+  --sale: 150ms;
+}
+
+/* Primero Ibagué vuelve a su lugar y después se enciende lo demás. */
+.mapa[data-desde="gobierno"] {
+  --espera: 450ms;
+  --paso: 80ms;
+}
+
+.mapa[data-desde="software"] {
+  --espera: 600ms;
+  --paso: 80ms;
+}
+
+@media (max-width: 1023px) {
+  .clientes[data-solucion="software"] .mapa {
+    aspect-ratio: 1060 / 1060;
+  }
+}
+
+/* En celular el texto queda arriba y abajo, y el mapa se desvanece ahí; en PC queda a la izquierda. */
+@property --borde {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.mapa-lienzo {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--alto)) calc(-1 * var(--der)) calc(-1 * var(--alto)) calc(-1 * var(--izq));
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 var(--borde) calc(100% - 2 * var(--borde)), transparent);
+  transition: --borde 0.3s ease 0.6s; /* al salir de Software, se quita cuando el mapa ya cabe */
+}
+
+.mapa[data-vista="software"] .mapa-lienzo {
+  --borde: 2.5rem;
+  transition: --borde 0.5s ease;
+}
+
+.mapa-plano {
+  position: absolute;
+  top: var(--alto);
+  left: var(--izq);
+  width: calc(100% - var(--izq) - var(--der));
+  aspect-ratio: 1060 / 1596;
+  transform-origin: 0 0;
+  transform: translate(0%, 0%) scale(1, 1);
+  transition: var(--viaje), opacity 0.4s ease 0.2s;
+}
+
+.mapa[data-vista="software"] .mapa-plano {
+  transform: translate(calc((var(--cx) - var(--z) * var(--ix)) * 100%), calc((var(--cy) - var(--zy) * var(--iy)) * 100%)) scale(var(--z), var(--zy));
+  opacity: 0;
+  transition: var(--viaje), opacity 0.4s ease calc(var(--sale) + 0.5s);
+}
+
+.mapa-plano > * {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.mapa-municipios {
+.mapa-municipios,
+.mapa-departamento {
   mix-blend-mode: multiply;
 }
 
+/* El departamento completo se enciende como la foto de Soluciones: un círculo que crece, aquí desde Ibagué, y ahí se recoge. */
+.mapa-departamento {
+  fill: #7E9FD3;
+  clip-path: circle(0% at 54% 33%);
+  transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mapa[data-vista="corporativas"] .mapa-departamento {
+  clip-path: circle(85% at 54% 33%);
+  transition: clip-path 1.1s cubic-bezier(0.3, 0, 0.2, 1) var(--espera);
+}
+
+/* Se apagan de afuera hacia Ibagué y se encienden al revés. */
 .mapa-municipios path {
   fill: #2f5597;
   stroke: #0A2342;
   stroke-width: 3;
   stroke-linejoin: round;
+  opacity: 0;
+  transition: fill 0.2s ease, opacity 0.2s ease calc((7 - var(--turno)) * 25ms);
+}
+
+.mapa-municipios path[data-prendido="true"] {
+  opacity: 1;
+  transition: fill 0.2s ease, opacity 0.5s ease calc(var(--espera) + var(--turno) * var(--paso));
+}
+
+.mapa:is([data-vista="educativas"], [data-vista="corporativas"]) .mapa-municipios path[data-prendido="true"] {
   cursor: pointer;
-  transition: fill 0.2s ease, opacity 0.5s ease calc(var(--turno) * 130ms);
+  pointer-events: auto;
+}
+
+/* De colegios a empresas, el círculo los va cubriendo. De vuelta, quedan encendidos cuando se recoge. */
+.mapa[data-vista="corporativas"][data-desde="educativas"] .mapa-municipios path {
+  transition-delay: 0s, calc(var(--turno) * 60ms + 100ms);
+}
+
+.mapa[data-vista="educativas"][data-desde="corporativas"] .mapa-municipios path {
+  transition-delay: 0s;
 }
 
 .mapa-municipios path[data-activo="true"] {
   fill: #DC3545;
 }
 
-.mapa-lineas {
-  pointer-events: none;
-}
-
-.mapa-lineas path {
-  fill: none;
-  stroke: #0A2342;
-  stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
-}
-
-.mapa-lineas circle {
-  fill: #fff;
-}
-
-.mapa-lineas g,
-.mapa-rotulo {
-  transition: color 0.2s ease, opacity 0.5s ease calc(var(--turno) * 130ms + 150ms);
-}
-
-.mapa[data-encendido="false"] :is(path, g, .mapa-rotulo) {
+/* Cada señal va del punto en el municipio hasta su nombre: la caja es la línea. */
+.mapa-senal {
+  position: absolute;
+  height: 1px;
+  background: #0A2342;
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.mapa-senal[data-prendido="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.5s ease calc(var(--espera) + var(--turno) * var(--paso) + 150ms);
+}
+
+.mapa[data-desde="corporativas"] .mapa-senal[data-prendido="true"] {
+  transition-delay: calc((7 - var(--turno)) * 60ms + 250ms);
+}
+
+.mapa-senal::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: #fff;
+}
+
+.mapa-senal[data-lado="izquierda"]::before {
+  left: 100%;
 }
 
 .mapa-rotulo {
   position: absolute;
+  top: 50%;
+  left: 100%;
   padding: 0.3rem 0.35rem;
-  transform: translateY(-50%);
+  translate: 0 -50%;
   font-family: var(--font-family-oswald);
   font-size: 1rem;
   line-height: 1;
   white-space: nowrap;
   color: #0A2342;
   cursor: pointer;
+  transition: color 0.2s ease;
 }
 
-.mapa-rotulo[data-lado="izquierda"] {
-  transform: translate(-100%, -50%);
+.mapa-senal[data-lado="izquierda"] .mapa-rotulo {
+  right: 100%;
+  left: auto;
 }
 
-.mapa-rotulo[data-lado="dentro"] {
-  transform: translate(-50%, -50%);
-  font-size: 1.375rem;
+.mapa-senal[data-activo="true"] .mapa-rotulo {
+  color: #C22A39;
+}
+
+/* Ibagué, aparte del mapa: en relieve (Gobierno) y con la foto satelital (Software). Las dos van siempre juntas, en el lugar
+   y del tamaño que tenga Ibagué en ese momento; lo que cambia es cuál se ve. Las medidas salen de maqueta.py (CENTRO, CUADRO,
+   GIRO y SUBE): --ancho es lo que ocupa la imagen en el mapa y --mitad, la altura de su centro. */
+.mapa-ibague {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 100%);
+  margin-top: calc(var(--y) * 150.57%); /* del ancho: en celular el cuadro es más bajo */
+  width: calc(var(--ancho) * 100%);
+  translate: -50% calc(-1 * var(--mitad));
+  transform-origin: 50% var(--mitad);
+  transform:
+    translate(calc((var(--px) - var(--x)) / var(--ancho) * 100%), calc((var(--py) - var(--y)) * 1.5057 / (var(--ancho) * 0.825) * 100%))
+    scale(calc(var(--e) / var(--tope)), calc(var(--ey) / var(--topey)));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mapa-ibague img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mapa-ibague[data-ibague="relieve"] {
+  --x: var(--ix);
+  --y: var(--iy);
+  --tope: var(--veces);
+  --topey: var(--veces);
+  --ancho: calc(var(--veces) * 0.34906); /* 370 de las 1060 unidades del mapa */
+  --mitad: 50%;
+  transition: var(--viaje), opacity 0.25s ease 0.5s; /* al volver, se apaga cuando ya llegó a su lugar */
+}
+
+.mapa[data-vista="gobierno"] .mapa-ibague[data-ibague="relieve"] {
+  opacity: 1;
+  transition: var(--viaje), opacity 0.15s ease;
+}
+
+.mapa-ibague[data-ibague="software"] {
+  --x: var(--cx);
+  --y: var(--cy);
+  --tope: var(--z);
+  --topey: var(--zy);
+  --ancho: calc(var(--z) * 0.37736); /* 400 de las 1060 unidades del mapa */
+  --mitad: 58.18%;
+  transition: var(--viaje), opacity 0.4s ease 0.2s;
+}
+
+.mapa[data-vista="software"] .mapa-ibague[data-ibague="software"] {
+  opacity: 1;
+  transition: var(--viaje), opacity 0.4s ease calc(var(--sale) + 0.1s);
+}
+
+/* El nombre crece con Ibagué. En Software no va: la foto ya se reconoce (decisión de Juan Camilo). */
+.mapa-nombre {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1060 / 1596;
+  transform-origin: 62.45% 39.02%;
+  transform: translate(-8.2%, -5.69%) scale(var(--chico));
+  opacity: 0;
+  pointer-events: none;
+  transition: var(--viaje), opacity 0.15s ease;
+  --chico: 0.733;
+}
+
+.mapa-nombre span {
+  position: absolute;
+  left: 62.45%;
+  top: 39.02%;
+  translate: -50% -50%;
+  font-family: var(--font-family-oswald);
+  font-size: 1.875rem;
+  line-height: 1;
   color: #fff;
 }
 
-.mapa-rotulo[data-activo="true"]:not([data-lado="dentro"]) {
-  color: #C22A39;
+.mapa:is([data-vista="educativas"], [data-vista="corporativas"], [data-vista="gobierno"]) .mapa-nombre {
+  opacity: 1;
+  transition: var(--viaje), opacity 0.3s ease var(--aparece, 0.15s);
+}
+
+.mapa[data-desde="software"] {
+  --aparece: 0.6s;
+}
+
+.mapa:is([data-vista="educativas"], [data-vista="corporativas"]) .mapa-nombre span {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mapa:is([data-vista="gobierno"], [data-vista="software"]) .mapa-nombre {
+  transform: translate(0%, 0%) scale(1);
+}
+
+/* La misma elección de Soluciones, a mano para quien llega por el menú. Sin rojo: el rojo es de la visita. */
+.clientes-cual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 min(1.5rem, 4.4vw);
+  margin-bottom: 0.5rem;
+}
+
+.clientes-cual button {
+  padding: 0.6rem 0;
+  color: #2f5597;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.45em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.clientes-cual button:hover {
+  text-decoration-color: #CBD5E0;
+}
+
+.clientes-cual button[aria-pressed="true"] {
+  color: #0A2342;
+  text-decoration-color: #0A2342;
 }
 
 .clientes-listas {
@@ -1028,6 +1295,23 @@ html {
   color: #4A5568;
 }
 
+.clientes:not([data-solucion="educativas"]) li small {
+  display: inline;
+  margin-left: 0.6rem;
+}
+
+.clientes ol {
+  counter-reset: paso;
+}
+
+.clientes ol li::before {
+  counter-increment: paso;
+  content: counter(paso);
+  align-self: baseline;
+  flex: 0 0 0.6em;
+  color: #2f5597;
+}
+
 /* Después de ver quién ya contrató, la visita otra vez. */
 .clientes-cierre {
   display: grid;
@@ -1047,6 +1331,10 @@ html {
 .clientes-fuente {
   margin-top: 1.5rem;
   font-size: 0.8125rem;
+}
+
+.clientes-fuente a {
+  text-decoration: underline;
 }
 
 /* Entre 1024 y 1199 px el mapa va al lado y la lista usa la forma compacta del celular. */
@@ -1073,13 +1361,13 @@ html {
 
 @media (min-width: 1024px) {
   .clientes {
-    padding: clamp(2.5rem, 7vh, 5rem) 3.5rem 2.5rem;
+    padding: clamp(0.75rem, 2.2vh, 2rem) 3.5rem 2.5rem;
     scroll-margin-top: 5rem;
   }
 
   .clientes-cuadro {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     column-gap: 3rem;
   }
 
@@ -1087,16 +1375,36 @@ html {
     grid-column: 1;
   }
 
+  .clientes-cual button {
+    padding: 0.3rem 0;
+  }
+
   .clientes h2 {
     max-width: 12em;
     font-size: clamp(2.75rem, min(4.6vw, 8vh), 5rem);
   }
 
+  /* Pocas palabras: el título va más grande. */
+  .clientes[data-solucion="gobierno"] h2 {
+    font-size: clamp(3rem, min(5.4vw, 9.6vh), 6rem);
+  }
+
   .clientes .mapa {
-    grid-area: 1 / 2 / 5 / 3;
+    grid-area: 1 / 2 / 6 / 3;
     width: auto;
+    aspect-ratio: 1060 / 1596;
     height: min(50vw, max(34rem, 100vh - 10.5rem), 52rem);
     margin: 0 4.5rem 0 0;
+    --z: 4.15;
+    --cx: 0.51;
+    --cy: 0.52;
+    --izq: 4rem;
+    --der: 40rem;
+    --alto: 40rem;
+  }
+
+  .mapa-lienzo {
+    mask-image: linear-gradient(90deg, transparent, #000 4rem);
   }
 
   .clientes-listas {
@@ -1108,6 +1416,7 @@ html {
   }
 
   .clientes-fuente {
+    grid-row: 5;
     align-self: end;
   }
 }
@@ -1121,8 +1430,12 @@ html {
     font-size: 1.125rem;
   }
 
-  .mapa-rotulo[data-lado="dentro"] {
-    font-size: 1.75rem;
+  .mapa-nombre {
+    --chico: 0.636;
+  }
+
+  .mapa-nombre span {
+    font-size: 2.75rem;
   }
 }
 

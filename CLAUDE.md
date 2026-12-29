@@ -39,7 +39,7 @@ blank-studio/
 │   │   ├── common/           # Reusable UI components
 │   │   │   ├── AnchorMenu.jsx
 │   │   │   ├── MaquetaSede.jsx   # Maqueta 3D del inicio (dos renders)
-│   │   │   ├── MapaTolima.jsx    # Mapa de Clientes (relieve + municipios en SVG)
+│   │   │   ├── MapaTolima.jsx    # Mapa de Clientes (relieve + municipios en SVG + Ibagué en 3D)
 │   │   │   ├── LinkMenu.jsx
 │   │   │   ├── SimpleButton.jsx
 │   │   │   └── SlideButton.jsx
@@ -55,7 +55,8 @@ blank-studio/
 │   │   ├── Home.jsx
 │   │   ├── About.jsx
 │   │   ├── Soluciones.jsx    # Pantalla completa: las 4 soluciones (datos en src/data/soluciones.js)
-│   │   ├── Clientes.jsx      # Colegios y empresas (datos en src/data/clientes.js)
+│   │   ├── SolucionesYClientes.jsx # Holds the chosen solution; draws the next two
+│   │   ├── Clientes.jsx      # Changes with the chosen solution (datos en src/data/clientes.js)
 │   │   ├── LlamadoTienda.jsx # Strip that leads to the store, after Clientes
 │   │   ├── Portfolio.jsx
 │   │   └── Contact.jsx
@@ -145,10 +146,16 @@ Dark wall lit by the active photo: a blurred 48 px copy (`*-luz.webp`) tints the
 - The cable never runs behind or over the words (the owner asked to remove strikethrough-like lines). After changing fonts, sizes or the socket, check every tab at 1024x768, 1280x720 and 1366x768 (the narrowest gaps)
 
 ### Clientes + MapaTolima
-Real relief of Tolima (`public/images/clientes/tolima-*.webp`) with the municipalities where Ingecotol has worked drawn on top in SVG (`src/data/mapaTolima.js`, generated). They light up once, from Ibagué outwards, when the map is in view; pointing at a school or a municipality highlights both in red.
-- Source and steps in `08-marketing/mapa-tolima/` (main repo). Keep the map credit line (CC BY 4.0)
+Real relief of Tolima (`public/images/clientes/tolima-*.webp`) with the municipalities drawn on top in SVG (`src/data/mapaTolima.js`, generated). The chosen solution is one single state (`SolucionesYClientes`): choosing in Soluciones also changes the title, the content and the map of Clientes, and the four buttons of Clientes change Soluciones (owner's request, 2026-12-28).
+- Colegios: the municipalities light up from Ibagué outwards; pointing at a school or a municipality highlights both in red. Empresas: the whole department lights up. Gobierno: Ibagué rises out of the map, large. Software: the map moves in and tilts until only Ibagué is left, as a 3D model covered with a real satellite photo, with a laptop and a phone on it (owner's choice, 2026-12-28, after a version with little shops, trees and four screens felt "too loaded and synthetic": do not add things back)
+- The change depends on where it comes from (owner's request, 2026-12-28): Ibagué never turns off and everything comes out of it and goes back to it. Colegios/Empresas → Gobierno/Software: first the rest folds back, then Ibagué moves. Gobierno/Software → Colegios/Empresas: first Ibagué lands, then the rest lights up. Gobierno ↔ Software: the raised Ibagué itself becomes the satellite one. All the pieces are always in the DOM; only `data-vista` and `data-desde` change, and the waits (`--sale`, `--espera`, `--paso`) are in `index.css`. Never reset the map between two tabs. After touching it, check the 12 changes, and clicking fast
+- No "Ibagué" label in Software (owner's decision, 2026-12-28)
+- If the solution was chosen above, the map turns off and plays its change when it comes into view
+- The two Ibagué images always share the exact size and place that Ibagué has at that moment. Their measures in `index.css` (`--ix`, `--iy`, 370 and 400 units, 0.6428, 58.18 %) come from `08-marketing/maqueta-software/maqueta.py` (main repo): change both together
+- Owner's decisions (2026-12-28): "Más de 20 colegios" and the Gobierno title are the owner's wording; Gobierno shows no contract figures, SECOP or municipalities other than Ibagué; Software shows no client names nor screens of real systems (the two screens in the model are invented)
+- Source and steps in `08-marketing/mapa-tolima/` (main repo). Keep the map credit line (CC BY 4.0) and, in Software, the one of the satellite photo (`foto` in clientes.js)
 - New municipality: add it in `componer.py`, regenerate, and place its label in `rotulos` (MapaTolima.jsx)
-- The map is `aria-hidden`: everything it says is also in the list
+- The map is `aria-hidden`: what it says is also in the text
 
 ### About (Nosotros)
 One large centered title and the NIT in the bottom right corner, nothing else (owner's decision: no figures, photo, partner names or extra text).
@@ -175,7 +182,7 @@ Main app wrapper with:
 
 ## Animation System
 
-**Scroll:** use `src/hooks/useAlBajar.js`, never a loose `ScrollTrigger`. It skips everything with reduced motion; `useMedidasAlBajar` (in Layout) syncs Lenis and re-measures when the page height changes.
+**Scroll:** use `src/hooks/useAlBajar.js`, never a loose `ScrollTrigger`. It skips everything with reduced motion; `useMedidasAlBajar` (in Layout) syncs Lenis and re-measures when the page height changes. To measure, ScrollTrigger scrolls to 0 and back: with CSS smooth scrolling on, Safari cut the way back and left the page at the top, so the hook turns it off while measuring. After changing it, test the buttons of Clientes in WebKit.
 - Nothing else fades in while scrolling: text must always be visible
 - Scrubbed to the scroll, only two: the cable in Soluciones and the two lines of the title in Nosotros
 

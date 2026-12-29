@@ -21,3 +21,55 @@ export const colegios = [
   { nombre: "San Antonio", municipio: "Cunday", escudo: null },
   { nombre: "Doima", municipio: "Piedras", escudo: null },
 ];
+
+const enIbague = colegios.filter((c) => c.municipio === "Ibagué");
+const enOtros = colegios.filter((c) => c.municipio !== "Ibagué");
+// Cifras dadas por Ingecotol; la lista de arriba no es el total, son los colegios que se nombran.
+const COLEGIOS = "Más de 20 colegios del Tolima ya nos contrataron";
+const EMPRESAS = "Trabajando de la mano con más de 50 empresas en el Tolima";
+
+// Lo que muestra Clientes según la solución elegida en Soluciones (mismos id de src/data/soluciones.js).
+// corto: cómo se llama en los botones de Clientes. El mapa de cada una está en `mapas` (MapaTolima.jsx).
+// Cada fila: nombre, detalle (letra pequeña al lado) y municipio, que la une con el mapa. texto, listas, cierre y foto (crédito) son opcionales.
+export const trabajos = {
+  educativas: {
+    corto: "Colegios",
+    titulo: COLEGIOS,
+    texto: "Trabajos en Ibagué desde 2009 y en otros siete municipios.",
+    listas: [
+      { titulo: "Ibagué", filas: enIbague },
+      { titulo: "Otros municipios", filas: enOtros.map((c) => ({ ...c, detalle: c.municipio })) },
+    ],
+    cierre: EMPRESAS,
+  },
+  corporativas: {
+    corto: "Empresas",
+    titulo: "Trabajamos con más de 50 empresas en el Tolima",
+    texto: "Compramos, instalamos y mantenemos la tecnología. Usted se ocupa de su negocio.",
+    listas: [
+      { titulo: "Para quién", filas: [{ nombre: "Oficinas" }, { nombre: "Comercio" }, { nombre: "Conjuntos residenciales" }] },
+      {
+        titulo: "Cómo trabajamos",
+        pasos: true,
+        filas: [{ nombre: "Visita y cotización" }, { nombre: "Compra e instalación" }, { nombre: "Pruebas y acta de entrega" }, { nombre: "Garantía y soporte" }],
+      },
+    ],
+    cierre: COLEGIOS,
+  },
+  gobierno: {
+    corto: "Gobierno",
+    titulo: "Trabajando de la mano del gobierno y la alcaldía por el Tolima",
+    cierre: "Listos para contratar con entidades públicas",
+  },
+  software: {
+    corto: "Software",
+    titulo: "Creamos software a la medida de cada negocio",
+    texto: "Páginas web, aplicaciones y sistemas, según lo que necesite cada cliente.",
+    listas: [
+      { titulo: "Para sus clientes", filas: [{ nombre: "Páginas web" }, { nombre: "Tiendas en línea" }, { nombre: "Aplicaciones para celular" }, { nombre: "Citas y reservas" }] },
+      { titulo: "Para su negocio", filas: [{ nombre: "Caja e inventario" }, { nombre: "Clientes y cotizaciones" }, { nombre: "Reportes" }, { nombre: "Avisos por WhatsApp" }] },
+    ],
+    // La licencia de la foto pide este crédito: no quitarlo mientras se use la imagen.
+    foto: { nombre: "EOxCloudless", enlace: "https://cloudless.eox.at", autor: "EOX IT Services GmbH", nota: "contiene datos Copernicus Sentinel 2016 modificados; retocada" },
+  },
+};
