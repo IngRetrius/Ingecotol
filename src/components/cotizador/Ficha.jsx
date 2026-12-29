@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
 import { enPesos } from "../../data/conPrecio"
+import { GAMAS, GUIAS, nombreGama, vale } from "../../data/guias"
 import useVentana from "../../hooks/useVentana"
 import { aviso } from "../../lib/catalogo"
 import { agregar } from "../../lib/movimiento"
@@ -45,11 +46,11 @@ function Galeria({ producto, cual, alCambiar }) {
 }
 
 // Ficha de un producto, encima de la lista. Tiene su propia dirección (?ver=…): "Atrás" la cierra.
-export default function Ficha({ producto, renglones, alCerrar }) {
+export default function Ficha({ producto, renglones, alCerrar, menor, uso }) {
   const ventana = useRef(null)
   useVentana(ventana, true, alCerrar)
   const [foto, setFoto] = useState(0)
-  const { id, nombre, marca, ref, detalle, unidad, opciones, nombreTipo, precio, fotos } = producto
+  const { id, nombre, marca, ref, detalle, unidad, opciones, nombreTipo, precio, fotos, gama, guia } = producto
   const cual = (busca) => renglones.find((r) => r.id === busca)
   const nota = aviso(producto)
   return (
@@ -83,6 +84,19 @@ export default function Ficha({ producto, renglones, alCerrar }) {
                 ),
             )}
           </dl>
+          {gama > 0 && (
+            <p className="ficha-gama">
+              <span className="cotiza-gama" data-nivel={gama}>
+                {nombreGama(gama)}
+              </span>{" "}
+              {gama === 1 ? "De los que menos cuestan." : `En general ${vale(guia, producto.usos.includes(uso) ? uso : producto.usos[0], gama).replace("Vale", "vale")}.`}{" "}
+              {menor && (
+                <a href={menor.enlace} onClick={menor.alIr}>
+                  Ver gama {GAMAS[menor.nivel - 1][1]} {GUIAS[guia.id].usos[menor.uso].para}
+                </a>
+              )}
+            </p>
+          )}
           {detalle.length > 0 && (
             <ul className="cotiza-detalle">
               {detalle.map((d, i) => (
@@ -90,7 +104,7 @@ export default function Ficha({ producto, renglones, alCerrar }) {
               ))}
             </ul>
           )}
-          {nota && <p className="cotiza-aviso">{nota}</p>}
+          {nota && <p className="cotiza-aviso">{nota}{producto.sinWindows && ". Si lo necesitas con Windows, escríbelo en la nota."}</p>}
           {opciones.length > 0 ? (
             <ul className="cotiza-opciones" aria-label="Opciones">
               {opciones.map(([idOpcion, opcion, precioOpcion, fotoOpcion]) => (

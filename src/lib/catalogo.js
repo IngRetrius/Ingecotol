@@ -7,6 +7,11 @@ import direccion from "../data/catalogo.json?url"
 const CON_FOTO = 1
 const AGOTADO = 2
 const SOLO_EUROPA = 4
+// Después de los avisos, en el mismo número: dos bits para la gama (1 básica, 2 media, 3 alta) y uno por cada uso de su guía.
+const GAMA = 8
+const USOS = 32
+
+const SIN_WINDOWS = / (freedos|free dos|linux|keep ?os|sin sistema operativo) /
 
 // Los productos sueltos con precio van con los demás, en su propia categoría.
 export const CON_PRECIO = "con-precio"
@@ -25,10 +30,14 @@ export const plano = (texto) =>
     .replace(/wi-fi/g, "wifi")
 const soloLetras = (texto) => plano(texto).replace(/[^a-z0-9]/g, "")
 
-function leer({ marcas, tipos, productos }) {
+function leer({ marcas, tipos, guias, productos }) {
+  const guiaDe = {}
+  for (const [id, guia] of Object.entries(guias)) for (const tipo of guia.tipos) guiaDe[tipo] = { id, ...guia }
   const lista = productos.map(([id, nombre, marca, ref, tipo, avisos, detalle = "", unidad = "", opciones = 0], orden) => {
     const donde = DE_TIPO[tipos[tipo]]
     const enNombre = " " + plano(nombre).replace(/[^a-z0-9.+]+/g, " ") + " "
+    const guia = guiaDe[tipos[tipo]]
+    const usos = Math.floor(avisos / USOS)
     return {
       id,
       orden,
@@ -39,6 +48,10 @@ function leer({ marcas, tipos, productos }) {
       foto: avisos & CON_FOTO ? `/catalogo/${id}.webp` : null,
       agotado: Boolean(avisos & AGOTADO),
       soloEuropa: Boolean(avisos & SOLO_EUROPA),
+      guia,
+      gama: Math.floor(avisos / GAMA) % 4,
+      usos: guia && usos ? guia.usos.filter((_, i) => usos & (1 << i)) : [],
+      sinWindows: guia?.id === "computadores" && SIN_WINDOWS.test(` ${plano(`${nombre} ${detalle}`).replace(/[^a-z0-9]+/g, " ")} `),
       detalle: detalle ? detalle.split(" / ") : [],
       unidad,
       opciones: opciones || [],
@@ -77,7 +90,7 @@ function leer({ marcas, tipos, productos }) {
     porId.set(producto.id, { producto })
     for (const [id, opcion] of producto.opciones) porId.set(id, { producto, opcion })
   }
-  return { lista, porId }
+  return { lista, porId, guiaDe }
 }
 
 let pedido
@@ -315,7 +328,7 @@ export { categorias }
 // Lo que hay que confirmar antes de vender. Lo demás no lleva aviso: arriba ya dice que confirmamos existencias.
 export function aviso(producto) {
   if (producto.soloEuropa) return "Se activa solo en Europa. Confirma con nosotros antes de pedirla."
-  if (producto.agotado) return "Disponibilidad por confirmar"
+  if (producto.agotado || producto.sinWindows) return [producto.agotado && "Disponibilidad por confirmar", producto.sinWindows && "No trae Windows"].filter(Boolean).join(". ")
   if (producto.categoria === "software" && producto.opciones.length) return "Licencia por confirmar"
   return null
 }

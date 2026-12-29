@@ -3,16 +3,22 @@ import { useOutletContext } from "react-router"
 import { flushSync } from "react-dom"
 import SEO from "../components/common/SEO"
 import Ficha from "../components/cotizador/Ficha"
+import Cantidad from "../components/cotizador/Cantidad"
+import Dibujo from "../components/cotizador/Dibujo"
 import FotoCategoria from "../components/cotizador/FotoCategoria"
+import Guia from "../components/cotizador/Guia"
 import Portada from "../components/cotizador/Portada"
 import Producto from "../components/cotizador/Producto"
 import Lupa from "../components/tienda/Lupa"
 import useEncima, { useParametros } from "../hooks/useEncima"
+import { GAMAS, GUIAS, nombreGama } from "../data/guias"
 import { buscar, cargarCatalogo, categorias, CON_PRECIO, enMiles } from "../lib/catalogo"
 import { hoja, leerLista } from "../lib/cotizacion"
-import { destacar } from "../lib/movimiento"
+import { agregar, destacar } from "../lib/movimiento"
 
 const POR_TANDA = 24
+// Con la categoría recién abierta, la guía es la de este tipo.
+const PRINCIPAL = { computadores: "portatiles", camaras: "wifi", impresion: "impresoras" }
 const tandas = new Map() // cuántos se habían mostrado en cada vista: al volver siguen ahí
 
 // "Busca un producto": todo el catálogo, sin precio, y los pocos que lo tienen a la vista.
@@ -30,6 +36,9 @@ export default function Cotizar() {
   const t = p.get("t") ?? ""
   const m = p.get("m") ?? ""
   const q = p.get("q") ?? ""
+  const u = p.get("u") ?? ""
+  const g = p.get("g") ?? ""
+  const nivel = GAMAS.findIndex(([id]) => id === g) + 1
   const ver = Number(valor) || valor
   const lista = p.get("lista")
 
@@ -93,14 +102,14 @@ export default function Cotizar() {
     if (!enfocar.current) return
     enfocar.current = false
     document.getElementById(c ? "resultados-titulo" : "categorias-titulo")?.focus({ preventScroll: true })
-  }, [c, t, q])
+  }, [c, t, q, u, g])
   const alElegir = (e, cambios) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return
     e.preventDefault()
     enfocar.current = true
     setEscrito("")
     if (cambios.c) flushSync(() => setUltimaCategoria(cambios.c))
-    ir({ q: "", m: "", t: "", ...cambios }, { viewTransition: true })
+    ir({ q: "", m: "", t: "", u: "", g: "", ...cambios }, { viewTransition: true })
   }
   const filtrar = (cambios) => ir(cambios, { viewTransition: true })
 
@@ -109,7 +118,7 @@ export default function Cotizar() {
     clearTimeout(espera.current)
     enviado.current = texto.trim()
     // Se busca en todo el catálogo: dentro de una categoría parecería que no existe lo que está en otra.
-    ir({ q: texto.trim(), c: "", t: "", m: "" }, { reemplazar: Boolean(q) })
+    ir({ q: texto.trim(), c: "", t: "", m: "", u: "", g: "" }, { reemplazar: Boolean(q) })
   }
   const alEscribir = (texto) => {
     setEscrito(texto)
@@ -137,23 +146,43 @@ export default function Cotizar() {
   const vista = useMemo(() => {
     if (!hallado) return null
     const enCategoria = c ? hallado.productos.filter((x) => x.categoria === c) : hallado.productos
+    // La guía sale al entrar a la categoría o a un tipo que la tenga. Buscando, no: la persona ya sabe qué quiere.
+    const guia = c && !q ? catalogo.guiaDe[`${c}/${t || PRINCIPAL[c]}`] : undefined
+    const sirve = (x) => x.guia?.id === guia.id && (!u || x.usos.includes(u)) && (!nivel || x.gama === nivel)
     const enTipo = t ? enCategoria.filter((x) => x.tipo === t) : enCategoria
+    const elegidos = guia && (u || nivel) ? enTipo.filter(sirve) : enTipo
+    // Cuántos hay de cada uso y de cada gama, para no ofrecer lo que no hay: "estudiar|2", y "|2" para cualquier uso.
+    const cuantos = new Map()
+    if (guia) for (const x of enTipo) if (x.guia?.id === guia.id && x.gama) for (const uso of ["", ...x.usos]) for (const n of [0, x.gama]) cuantos.set(`${uso}|${n}`, (cuantos.get(`${uso}|${n}`) ?? 0) + 1)
+    const porTipo = new Map()
+    for (const x of enCategoria) if (!guia || !(u || nivel) || x.guia?.id !== guia.id || sirve(x)) porTipo.set(x.tipo, (porTipo.get(x.tipo) ?? 0) + 1)
     const contar = (productos, llave) => productos.reduce((n, x) => (x[llave] ? n.set(x[llave], (n.get(x[llave]) ?? 0) + 1) : n), new Map())
     return {
-      productos: m ? enTipo.filter((x) => x.marca === m) : enTipo,
-      marcas: [...contar(enTipo, "marca")].sort((a, b) => a[0].localeCompare(b[0], "es")),
-      porTipo: contar(enCategoria, "tipo"),
+      guia,
+      cuantos,
+      productos: m ? elegidos.filter((x) => x.marca === m) : elegidos,
+      marcas: [...contar(elegidos, "marca")].sort((a, b) => a[0].localeCompare(b[0], "es")),
+      porTipo,
       porCategoria: contar(hallado.productos, "categoria"),
     }
-  }, [hallado, c, t, m])
+  }, [hallado, catalogo, q, c, t, m, u, nivel])
 
   // Cuántos se muestran: vuelve a una tanda cuando cambia lo que se busca.
-  const llave = `${c}|${t}|${m}|${buscado}`
+  const llave = `${c}|${t}|${m}|${buscado}|${u}|${g}`
   const [, setTanda] = useState(0)
   const cuantos = tandas.get(llave) ?? POR_TANDA
 
   const enLaHoja = useMemo(() => new Map(renglones.map((r) => [r.id, r])), [renglones])
   const abierto = catalogo && ver ? catalogo.porId.get(ver)?.producto : null
+  // Uno más económico para lo mismo: del uso que la persona escogió o, si no, del primero que tenga.
+  const menor = useMemo(() => {
+    if (!(abierto?.gama > 1)) return null
+    for (let n = abierto.gama - 1; n > 0; n--)
+      for (const uso of [...abierto.usos].sort((a, b) => (b === u) - (a === u)))
+        if (catalogo.lista.some((x) => x.categoria === abierto.categoria && x.tipo === abierto.tipo && x.gama === n && x.usos.includes(uso))) return { nivel: n, uso }
+    return null
+  }, [abierto, catalogo, u])
+  const verMenor = menor && { c: abierto.categoria, t: abierto.tipo, u: menor.uso, g: GAMAS[menor.nivel - 1][0] }
   const titulo = q ? `Resultados para «${q}»` : (categoria?.nombre ?? "")
 
   return (
@@ -259,11 +288,12 @@ export default function Cotizar() {
                         <Fichas
                           nombre="Tipo"
                           elegida={t}
-                          alElegir={(id) => filtrar({ t: id, m: "" })}
+                          alElegir={(id) => filtrar({ t: id, m: "", ...(catalogo.guiaDe[`${c}/${id || PRINCIPAL[c]}`]?.id !== vista.guia?.id && { u: "", g: "" }) })}
                           opciones={categoria.tipos.filter(([id]) => vista.porTipo.has(id)).map(([id, nombre]) => [id, nombre, vista.porTipo.get(id)])}
                           quitar={q ? { texto: `Solo en ${categoria.nombre}`, accion: () => filtrar({ c: "", t: "", m: "" }) } : null}
                         />
                       )}
+                      {vista.guia && <Guia guia={vista.guia} uso={u} nivel={nivel} cuantos={vista.cuantos} alElegir={(cambios) => filtrar({ ...cambios, m: "" })} />}
                       {(vista.marcas.length > 1 || m) && (
                         <label className="cotiza-marca">
                           Marca
@@ -286,7 +316,14 @@ export default function Cotizar() {
                           ? "1 producto"
                           : `${enMiles(vista.productos.length)} productos`}
                       {hallado.corregida && !hallado.parcial && ` con «${hallado.corregida.a}» en lugar de «${hallado.corregida.de}»`}
+                      {(u || nivel > 0) && (
+                        <button type="button" onClick={() => filtrar({ u: "", g: "", m: "" })}>
+                          Ver todos
+                        </button>
+                      )}
                     </p>
+
+                    {vista.guia && nivel > 0 && vista.productos.length > 0 && <SinModelo guia={vista.guia} categoria={c} tipo={t} uso={u} nivel={nivel} renglones={enLaHoja} />}
 
                     {q && (hallado.parcial || hallado.corregida) && vista.productos.length > 0 && <Pedir q={q} />}
 
@@ -297,7 +334,7 @@ export default function Cotizar() {
                         ))}
                       </ul>
                     ) : (
-                      <SinResultados q={q} filtrado={Boolean(c || t || m)} alQuitar={() => filtrar({ c: "", t: "", m: "" })} />
+                      <SinResultados q={q} filtrado={Boolean(c || t || m)} alQuitar={() => filtrar(q ? { c: "", t: "", m: "" } : { t: "", m: "", u: "", g: "" })} />
                     )}
 
                     {vista.productos.length > cuantos && (
@@ -324,7 +361,7 @@ export default function Cotizar() {
           </p>
         </div>
       )}
-      {abierto && <Ficha producto={abierto} renglones={renglones} alCerrar={alCerrarFicha} />}
+      {abierto && <Ficha producto={abierto} renglones={renglones} alCerrar={alCerrarFicha} uso={u} menor={menor && { ...menor, enlace: `/tienda/cotizar?${new URLSearchParams(verMenor)}`, alIr: (e) => alElegir(e, { ver: "", ...verMenor }) }} />}
     </>
   )
 }
@@ -346,6 +383,33 @@ function Fichas({ nombre, opciones, elegida, alElegir, quitar }) {
           {texto} <small>{enMiles(n)}</small>
         </button>
       ))}
+    </div>
+  )
+}
+
+// Con el uso y la gama ya se puede cotizar: el modelo lo propone Ingecotol.
+function SinModelo({ guia, categoria, tipo, uso, nivel, renglones }) {
+  const { uno, usos } = GUIAS[guia.id]
+  const nombre = [uno[tipo] ?? uno[""], usos[uso]?.para].filter(Boolean).join(" ") + `, ${nombreGama(nivel).toLowerCase()}`
+  const id = `x-${guia.id}-${tipo}-${uso}-${nivel}`
+  const puesto = renglones.get(id)
+  return (
+    <div className="cotiza-sin-modelo" data-producto={id}>
+      <span data-foto>
+        <Dibujo categoria={guia.id} />
+      </span>
+      <p>
+        <b>¿No sabes cuál escoger?</b> Agrega «{nombre}» y te proponemos el modelo.
+      </p>
+      <div>
+        {puesto ? (
+          <Cantidad id={id} cantidad={puesto.cantidad} nombre={nombre} />
+        ) : (
+          <button type="button" className="cotiza-agregar" onClick={(e) => agregar(e, { id, nombre, marca: "", ref: "", categoria: guia.id === "tablets" ? "tablets" : categoria, elegir: true })}>
+            Agregar sin escoger modelo
+          </button>
+        )}
+      </div>
     </div>
   )
 }

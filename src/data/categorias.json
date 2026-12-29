@@ -2,27 +2,27 @@
  {
   "id": "camaras",
   "nombre": "Cámaras y grabadores",
-  "total": 1003,
+  "total": 997,
   "tipos": [
    [
     "camaras",
     "Cámaras para grabador",
-    242
+    212
    ],
    [
     "ip",
     "Cámaras IP",
-    192
+    181
    ],
    [
     "wifi",
     "Cámaras wifi",
-    152
+    177
    ],
    [
     "grabadores",
     "Grabadores",
-    167
+    168
    ],
    [
     "vehiculos",
@@ -32,7 +32,7 @@
    [
     "accesorios",
     "Fuentes, cajas y accesorios",
-    130
+    139
    ],
    [
     "monitores",
@@ -49,12 +49,12 @@
  {
   "id": "redes",
   "nombre": "Internet y redes",
-  "total": 1446,
+  "total": 1447,
   "tipos": [
    [
     "wifi",
     "Routers y wifi",
-    387
+    388
    ],
    [
     "switches",
@@ -91,7 +91,7 @@
  {
   "id": "cableado",
   "nombre": "Cableado y racks",
-  "total": 604,
+  "total": 606,
   "tipos": [
    [
     "cable",
@@ -126,14 +126,14 @@
    [
     "herramientas",
     "Herramientas",
-    37
+    39
    ]
   ]
  },
  {
   "id": "accesorios",
   "nombre": "Accesorios de computador",
-  "total": 902,
+  "total": 907,
   "tipos": [
    [
     "teclados",
@@ -158,12 +158,12 @@
    [
     "partes",
     "Memoria RAM y partes",
-    71
+    72
    ],
    [
     "cargadores",
     "Cargadores y baterías",
-    86
+    90
    ],
    [
     "cables",
@@ -185,12 +185,12 @@
  {
   "id": "impresion",
   "nombre": "Impresión",
-  "total": 441,
+  "total": 432,
   "tipos": [
    [
     "impresoras",
     "Impresoras",
-    72
+    63
    ],
    [
     "escaneres",
@@ -222,12 +222,12 @@
  {
   "id": "computadores",
   "nombre": "Computadores y tablets",
-  "total": 301,
+  "total": 295,
   "tipos": [
    [
     "portatiles",
     "Portátiles",
-    87
+    80
    ],
    [
     "escritorio",
@@ -242,7 +242,7 @@
    [
     "monitores",
     "Monitores",
-    50
+    51
    ],
    [
     "tablets",
@@ -301,12 +301,12 @@
  {
   "id": "acceso",
   "nombre": "Control de acceso",
-  "total": 479,
+  "total": 478,
   "tipos": [
    [
     "biometricos",
     "Huella, rostro y tarjeta",
-    129
+    130
    ],
    [
     "cerraduras",
@@ -331,7 +331,7 @@
    [
     "tarjetas",
     "Tarjetas y credenciales",
-    29
+    27
    ],
    [
     "accesorios",
@@ -343,7 +343,7 @@
  {
   "id": "alarmas",
   "nombre": "Alarmas y casa inteligente",
-  "total": 512,
+  "total": 513,
   "tipos": [
    [
     "paneles",
@@ -353,7 +353,7 @@
    [
     "sensores",
     "Sensores",
-    178
+    179
    ],
    [
     "sirenas",
@@ -523,12 +523,12 @@
  {
   "id": "negocio",
   "nombre": "Punto de venta",
-  "total": 125,
+  "total": 134,
   "tipos": [
    [
     "impresoras",
     "Impresoras de recibos",
-    38
+    43
    ],
    [
     "lectores",
@@ -548,7 +548,7 @@
    [
     "suministros",
     "Rollos y etiquetas",
-    23
+    27
    ]
   ]
  },
@@ -597,7 +597,7 @@
  {
   "id": "hogar",
   "nombre": "Hogar y otros",
-  "total": 20,
+  "total": 24,
   "tipos": [
    [
     "electro",
@@ -607,7 +607,7 @@
    [
     "otros",
     "Otros",
-    7
+    11
    ]
   ]
  }

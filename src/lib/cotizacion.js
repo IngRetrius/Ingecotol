@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from "react"
 import { WHATSAPP_VENTAS } from "../data/soluciones"
 import { enPesos, porIdConPrecio, precioDe } from "../data/conPrecio"
+import { nombreGama } from "../data/guias"
 import { camaras, instaladas, memorias } from "../data/paquetes"
 
 // La hoja: una sola para toda la tienda, con lo que tiene precio y lo que hay que cotizar.
 // Se guarda en este navegador; los datos de la persona no.
 // Un renglón es { id, cantidad, nombre, marca, ref, opcion, foto, categoria }. El id dice de dónde viene: número, del
-// catálogo; "p…", con precio (el precio no se guarda: se lee el de hoy); "x…", lo escribió la persona.
+// catálogo; "p…", con precio (el precio no se guarda: se lee el de hoy); "x…", lo escribió la persona. Con "elegir", escogió uso y
+// gama en la guía y el modelo lo propone Ingecotol.
 
 const LLAVE = "ingecotol-cotizacion"
 const VACIA = []
@@ -75,7 +77,9 @@ export const unir = (nombres) => nombres.join(", ").replace(/, ([^,]*)$/, " y $1
 export function detalleDe(r) {
   const memoria = MEMORIA.get(r.id)
   const lugares = lugaresDe(r)
-  if (!memoria) return r.opcion || [r.marca, r.ref].filter(Boolean).join(" ")
+  if (r.elegir) return "Te proponemos el modelo"
+  if (aMano(r)) return "Escrito por ti"
+  if (!memoria) return r.opcion || [[r.marca, r.ref].filter(Boolean).join(" "), nombreGama(r.gama).toLowerCase()].filter(Boolean).join(", ")
   const lleva = memoria.mas ? `${r.cantidad === 1 ? "1 memoria" : `${r.cantidad} memorias`} de ${memoria.nombre}` : "Sin memoria"
   return `${lleva}${lugares ? `. Para ${lugares}` : ""}`
 }
@@ -100,6 +104,8 @@ const renglonDe = (producto, id, opcion, cantidad = 1) => ({
   opcion,
   foto: producto.foto ?? null,
   categoria: producto.categoria,
+  gama: producto.gama || undefined,
+  elegir: producto.elegir,
 })
 
 export const useHoja = () => useSyncExternalStore(suscribir, leer, () => VACIA)
@@ -172,12 +178,12 @@ export function leerLista(texto, porId) {
 }
 
 export function renglonEscrito(renglon) {
-  const { id, cantidad, nombre, marca, ref, opcion } = renglon
+  const { id, cantidad, nombre, marca, ref, opcion, elegir } = renglon
   const lugares = lugaresDe(renglon)
   const sabe = nombre.toLowerCase()
   const aparte = [marca, ref].filter((t) => t && !sabe.includes(t.toLowerCase())).join(" ")
   const precio = precioDe(id)
-  return `${cantidad} × ${nombre}${opcion ? `, ${opcion}` : ""}${aparte ? ` (${aparte})` : ""}${lugares ? ` (${lugares})` : ""}${precio === null ? "" : `, a ${enPesos(precio)}${cantidad > 1 ? " c/u" : ""}`}${typeof id === "number" ? ` #${id}` : ""}`
+  return `${cantidad} × ${nombre}${opcion ? `, ${opcion}` : ""}${aparte ? ` (${aparte})` : ""}${lugares ? ` (${lugares})` : ""}${elegir ? " (propónganme el modelo)" : ""}${precio === null ? "" : `, a ${enPesos(precio)}${cantidad > 1 ? " c/u" : ""}`}${typeof id === "number" ? ` #${id}` : ""}`
 }
 
 export function mensaje(lista, { nombre, entidad, ciudad, nota }, completo = false) {

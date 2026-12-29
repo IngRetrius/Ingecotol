@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { enPesos, porIdConPrecio, precioDe } from "../../data/conPrecio"
 import { WHATSAPP_VENTAS } from "../../data/soluciones"
-import { aMano, detalleDe, enlaceWhatsApp, hoja, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
+import { detalleDe, enlaceWhatsApp, hoja, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
 import { destacar, quitar } from "../../lib/movimiento"
 import Imagen from "../common/Imagen"
 import Cifra from "../tienda/Cifra"
@@ -22,7 +22,7 @@ function Mini({ renglon }) {
       ) : renglon.foto && !fallo ? (
         <img src={renglon.foto} alt="" width="48" height="48" onError={() => setFallo(true)} />
       ) : (
-        <Dibujo categoria={aMano(renglon) ? "nota" : (renglon.categoria ?? "nota")} />
+        <Dibujo categoria={renglon.categoria ?? "nota"} />
       )}
     </span>
   )
@@ -125,7 +125,7 @@ export default function Hoja({ renglones, datos, setDatos, quitado, setQuitado, 
                 <Mini renglon={r} />
                 <div>
                   <span className="hoja-nombre">{r.nombre}</span>
-                  <span className="cotiza-ref">{aMano(r) ? "Escrito por ti" : detalleDe(r)}</span>
+                  <span className="cotiza-ref">{detalleDe(r)}</span>
                 </div>
                 <div className="hoja-cuentas">
                   <Cantidad id={r.id} cantidad={r.cantidad} nombre={r.nombre} minimo={1} />

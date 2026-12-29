@@ -402,6 +402,219 @@ html[data-llega="lista"] .cotiza-mesa::before {
   color: #CBD5E0;
 }
 
+/* Guía: para qué es y cuánto se quiere invertir. El presupuesto se lee en los dibujos: cuántos de los básicos vale. */
+.guia {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0.5rem var(--margen) 0.5rem;
+}
+
+.guia h3 {
+  margin-bottom: 0.625rem;
+  font-family: var(--font-family-oswald);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.guia-usos,
+.guia-gamas {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.guia-usos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Si son tres, la última ocupa el renglón. */
+.guia-usos > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.guia-opcion {
+  position: relative;
+  display: grid;
+  align-content: start;
+  padding: 0.625rem 0.75rem;
+  border: 1.5px solid var(--linea);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--texto);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.guia-opcion > :is(b, span) {
+  display: block;
+}
+
+.guia-opcion > b {
+  padding-right: 1.5rem;
+  color: var(--azul);
+  font-family: var(--font-family-oswald);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.guia-opcion:hover:not(:disabled) {
+  border-color: var(--medio);
+}
+
+.guia-opcion[aria-pressed="true"] {
+  border-color: var(--azul);
+  background: #F3F6FA;
+}
+
+/* La misma marca de lo escogido que en los paquetes. */
+.guia-opcion:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid #6B7A90;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.guia-opcion[aria-pressed="true"]::after {
+  border: 5px solid var(--rojo);
+}
+
+.cotiza .guia-opcion:disabled {
+  border-style: dashed;
+  cursor: default;
+}
+
+.guia-opcion:disabled > b {
+  color: var(--texto);
+}
+
+/* Celular: el texto a la izquierda y los dibujos a la derecha. */
+.guia-gamas .guia-opcion {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+}
+
+.guia-gamas .guia-opcion > :is(b, span) {
+  grid-column: 1;
+}
+
+.guia-gamas .guia-opcion:disabled > :is(b, span) {
+  grid-column: 1 / -1;
+}
+
+.guia-opcion > .guia-vale {
+  color: var(--azul);
+  font-weight: 700;
+}
+
+.guia-gamas .guia-opcion > .guia-piezas {
+  grid-area: 1 / 2 / span 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-self: end;
+  width: 5.25rem;
+  padding-top: 1.75rem;
+  color: var(--azul);
+}
+
+.guia-piezas > span {
+  position: relative;
+  width: 1.75rem;
+  aspect-ratio: 1;
+}
+
+.guia-piezas svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* "Uno y medio": del segundo, solo la mitad va en tinta. */
+.guia-piezas > [data-media] {
+  mask-image: linear-gradient(90deg, #000 50%, rgb(0 0 0 / 0.2) 0);
+}
+
+.cotiza-sin-modelo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0 var(--margen) 1rem;
+  padding: 0.875rem 1rem;
+  background: #F3F6FA;
+  line-height: 1.45;
+}
+
+.cotiza-sin-modelo svg {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.cotiza-sin-modelo > div {
+  grid-column: 1 / -1;
+}
+
+.cotiza-cuenta button {
+  margin-left: 0.75rem;
+  color: var(--medio);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Tres barras que se llenan con la gama: se compara de un vistazo entre tarjetas. */
+.cotiza-gama {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cotiza-gama::before {
+  content: "";
+  width: 1.0625rem;
+  height: 0.8125rem;
+  background:
+    linear-gradient(var(--azul) 0 0) 0 100% / 0.25rem 40% no-repeat,
+    linear-gradient(var(--dos, var(--linea)) 0 0) 50% 100% / 0.25rem 70% no-repeat,
+    linear-gradient(var(--tres, var(--linea)) 0 0) 100% 100% / 0.25rem 100% no-repeat;
+}
+
+.cotiza-gama:is([data-nivel="2"], [data-nivel="3"]) {
+  --dos: var(--azul);
+}
+
+.cotiza-gama[data-nivel="3"] {
+  --tres: var(--azul);
+}
+
+.ficha-gama {
+  margin-top: 0.75rem;
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.ficha-gama .cotiza-gama {
+  margin: 0 0.25rem 0 0;
+  color: var(--azul);
+}
+
+.ficha-gama a {
+  color: var(--medio);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .cotiza-marca {
   display: flex;
   align-items: center;
@@ -447,7 +660,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
   padding: 0.875rem var(--margen);
   border-bottom: 1px solid var(--linea);
   content-visibility: auto;
-  contain-intrinsic-size: auto 9rem;
+  contain-intrinsic-size: auto 12rem;
 }
 
 .cotiza-foto {
@@ -1754,6 +1967,51 @@ html[data-llega="lista"] .cotiza-mesa::before {
     flex-wrap: wrap;
   }
 
+  .guia-usos {
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  }
+
+  .guia-usos > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .guia-gamas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Los dibujos arriba, en la misma línea en las tres: la comparación es lo primero que se ve. */
+  .guia-gamas .guia-opcion {
+    grid-template: "piezas" auto "gama" auto "que" 1fr "vale" auto / minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .guia-gamas .guia-opcion > .guia-piezas {
+    grid-area: piezas;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    width: auto;
+    margin: 0 1.75rem 0.375rem 0;
+    padding: 0;
+  }
+
+  .guia-piezas > span {
+    flex: 0 1 2.5rem;
+    min-width: 0;
+  }
+
+  .guia-gamas .guia-opcion > .guia-vale {
+    margin-top: 0.375rem;
+  }
+
+  .cotiza-sin-modelo {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .cotiza-sin-modelo > div {
+    grid-column: auto;
+  }
+
   .cotiza-productos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
@@ -1768,7 +2026,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
     margin: 0 -1px -1px 0;
     border: solid var(--linea);
     border-width: 0 1px 1px 0;
-    contain-intrinsic-size: auto 23rem;
+    contain-intrinsic-size: auto 26rem;
   }
 
   .cotiza-producto .cotiza-foto {

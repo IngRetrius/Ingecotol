@@ -1,10 +1,11 @@
-// Dibujo de cada categoría, para los productos sin foto. Trazo propio, 48 x 48.
+// Dibujo de cada categoría, para los productos sin foto y para la guía de gamas. Trazo propio, 48 x 48.
 const TRAZOS = {
   camaras: "M7 15h25l5 6v5l-5 6H7zM37 21l5-3v11l-5-3M14 32v8h12M13 23.500a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0",
   redes: "M6 28h36v11H6zM12 33.500h.1M18 33.500h.1M24 33.500h12M14 28V13M34 28V13M19 14a7 7 0 0 1 10 0M21.500 17.500a3.500 3.500 0 0 1 5 0",
   cableado: "M15 5h18v17l-4 5H19l-4-5zM19 5v7M24 5v7M29 5v7M24 27v6c0 6-12 3-12 10",
   computadores: "M10 10h28v20H10zM5 38h38l-4-8H9z",
   accesorios: "M5 16h29v17H5zM10 21h.1M15 21h.1M20 21h.1M25 21h.1M29 21h.1M12 28h15M38 21a4 4 0 0 1 8 0v7a4 4 0 0 1-8 0zM42 19v4",
+  tablets: "M12 5h24v38H12zM22 38h4",
   impresion: "M14 18V7h20v11M8 18h32v16h-6M14 34H8V18M14 28h20v13H14zM34 23h.1",
   "video-sonido": "M5 9h38v24H5zM17 40h14M24 33v7M20 16l9 5-9 5z",
   acceso: "M12 5h24v38H12zM30 24h.1M18 13h12M18 18h7",
@@ -22,7 +23,7 @@ const TRAZOS = {
 export default function Dibujo({ categoria }) {
   return (
     <svg className="cotiza-dibujo" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={TRAZOS[categoria]} />
+      <path d={TRAZOS[categoria === "impresoras" ? "impresion" : categoria]} />
     </svg>
   )
 }
