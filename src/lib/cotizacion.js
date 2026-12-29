@@ -3,10 +3,11 @@ import { WHATSAPP_VENTAS } from "../data/soluciones"
 import { enPesos, porIdConPrecio, precioDe } from "../data/conPrecio"
 import { nombreGama } from "../data/guias"
 import { camaras, instaladas, memorias } from "../data/paquetes"
+import { dibujoDe } from "./dibujos"
 
 // La hoja: una sola para toda la tienda, con lo que tiene precio y lo que hay que cotizar.
 // Se guarda en este navegador; los datos de la persona no.
-// Un renglón es { id, cantidad, nombre, marca, ref, opcion, foto, categoria }. El id dice de dónde viene: número, del
+// Un renglón es { id, cantidad, nombre, marca, ref, opcion, foto, categoria, ilustracion }. El id dice de dónde viene: número, del
 // catálogo; "p…", con precio (el precio no se guarda: se lee el de hoy); "x…", lo escribió la persona. Con "elegir", escogió uso y
 // gama en la guía y el modelo lo propone Ingecotol.
 
@@ -104,6 +105,7 @@ const renglonDe = (producto, id, opcion, cantidad = 1) => ({
   opcion,
   foto: producto.foto ?? null,
   categoria: producto.dibujo ?? producto.categoria,
+  ilustracion: producto.foto || !producto.tipo ? undefined : dibujoDe(producto),
   gama: producto.gama || undefined,
   elegir: producto.elegir,
 })

@@ -1,12 +1,12 @@
 import Imagen from "../common/Imagen"
-import Dibujo from "./Dibujo"
+import Ilustracion from "./Ilustracion"
 
 const lista = (img) => img && (img.dataset.lista = "")
 
-// Foto de un producto, venga del catálogo o de los que tienen precio; sin foto, su dibujo o el de su categoría.
+// Foto de un producto, venga del catálogo o de los que tienen precio; sin foto, un dibujo de lo que es.
 // "nombre" enlaza la misma foto entre dos vistas: el navegador la lleva de una a otra.
 export default function Foto({ producto, nombre, sizes = "11rem", ...resto }) {
-  const { foto, fotos, categoria, dibujo = categoria } = producto
+  const { foto, fotos } = producto
   return (
     <span className="cotiza-foto" data-foto data-sin-foto={(!foto && !fotos) || undefined} style={nombre ? { viewTransitionName: nombre } : undefined}>
       {fotos ? (
@@ -14,7 +14,7 @@ export default function Foto({ producto, nombre, sizes = "11rem", ...resto }) {
       ) : foto ? (
         <img ref={(img) => img?.complete && lista(img)} onLoad={(e) => lista(e.currentTarget)} src={foto} alt="" width="400" height="400" decoding="async" loading="lazy" data-aparece {...resto} />
       ) : (
-        <Dibujo categoria={dibujo} />
+        <Ilustracion producto={producto} {...resto} />
       )}
     </span>
   )

@@ -804,9 +804,14 @@ html[data-llega="lista"] .cotiza-mesa::before {
   object-fit: contain;
 }
 
+/* Sin foto: el dibujo de lo que es, con el sello de Ingecotol. */
 .cotiza-foto[data-sin-foto] {
-  background: #F3F6F8;
-  color: #6B83A8;
+  background: url("/icons/icono-192.png") right 6% bottom 6% / min(13%, 1.75rem) no-repeat #F3F6F8;
+}
+
+.cotiza-foto .cotiza-ilustracion {
+  width: 68%;
+  height: 68%;
 }
 
 .cotiza-dibujo {
@@ -1135,7 +1140,7 @@ html[data-llega="lista"] .cotiza-mesa::before {
   object-fit: contain;
 }
 
-.hoja-mini svg {
+.hoja-mini svg:not(.cotiza-ilustracion) {
   width: 1.75rem;
   color: #6B83A8;
 }

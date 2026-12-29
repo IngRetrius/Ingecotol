@@ -163,7 +163,7 @@ export default function Ficha({ producto, renglones, alCerrar, menor, uso, consu
               ? "Al pedirlo por WhatsApp te confirmamos disponibilidad, envío y forma de pago."
               : producto.foto
                 ? "La foto es de referencia. Confirmamos características, precio y existencias al responderte."
-                : "Todavía no tenemos foto de este producto: pídela en la nota. Confirmamos características, precio y existencias al responderte."}
+                : "La imagen es un dibujo de referencia: si quieres la foto, pídela en la nota. Confirmamos características, precio y existencias al responderte."}
           </p>
         </div>
       </div>

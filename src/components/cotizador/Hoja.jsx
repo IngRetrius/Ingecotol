@@ -8,6 +8,7 @@ import Imagen from "../common/Imagen"
 import Cifra from "../tienda/Cifra"
 import Cantidad from "./Cantidad"
 import Dibujo from "./Dibujo"
+import Ilustracion from "./Ilustracion"
 
 const CORREO = "ingecotol@hotmail.com"
 const TELEFONO = WHATSAPP_VENTAS.replace(/^57(\d{3})(\d{3})/, "$1 $2 ")
@@ -21,6 +22,8 @@ function Mini({ renglon }) {
         <Imagen nombre={conPrecio.foto} sizes="48px" alt="" />
       ) : renglon.foto && !fallo ? (
         <img src={renglon.foto} alt="" width="48" height="48" onError={() => setFallo(true)} />
+      ) : renglon.ilustracion ? (
+        <Ilustracion producto={renglon} dibujo={renglon.ilustracion} />
       ) : (
         <Dibujo categoria={renglon.categoria ?? "nota"} />
       )}
