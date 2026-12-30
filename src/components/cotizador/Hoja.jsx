@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { enPesos, porIdConPrecio, precioDe } from "../../data/conPrecio"
-import { WHATSAPP_VENTAS } from "../../data/soluciones"
+import { CORREO, WHATSAPP_BOTONES } from "../../data/soluciones"
 import { detalleDe, enlaceWhatsApp, hoja, mensaje, porCotizar, totalDe } from "../../lib/cotizacion"
 import { destacar, quitar } from "../../lib/movimiento"
 import Imagen from "../common/Imagen"
@@ -10,8 +10,7 @@ import Cantidad from "./Cantidad"
 import Dibujo from "./Dibujo"
 import Ilustracion from "./Ilustracion"
 
-const CORREO = "ingecotol@hotmail.com"
-const TELEFONO = WHATSAPP_VENTAS.replace(/^57(\d{3})(\d{3})/, "$1 $2 ")
+const TELEFONO = WHATSAPP_BOTONES.replace(/^57(\d{3})(\d{3})/, "$1 $2 ")
 
 function Mini({ renglon }) {
   const conPrecio = porIdConPrecio.get(renglon.id)

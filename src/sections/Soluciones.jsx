@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import CableSolucion from "../components/common/CableSolucion"
 import Imagen from "../components/common/Imagen"
-import { soluciones, WHATSAPP_VENTAS } from "../data/soluciones"
+import { soluciones, WHATSAPP_BOTONES } from "../data/soluciones"
 import useAlBajar from "../hooks/useAlBajar"
 
 // Espera corta antes de cambiar al pasar el puntero: evita cambios
@@ -12,7 +12,7 @@ const ESPERA_PUNTERO = 90
 const ANCHO_FOTO = "(min-width: 1024px) 54vw, 95vw"
 
 const enlaceWhatsApp = (titulo) =>
-  `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(`Hola, quiero cotizar ${titulo.toLowerCase()}.`)}`
+  `https://wa.me/${WHATSAPP_BOTONES}?text=${encodeURIComponent(`Hola, quiero cotizar ${titulo.toLowerCase()}.`)}`
 
 // La solución elegida vive en SolucionesYClientes: también cambia lo que muestra Clientes.
 export default function Soluciones({ activa, alElegir }) {

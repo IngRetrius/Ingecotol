@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ENLACE_VISITA, WHATSAPP_VENTAS } from "../../data/soluciones";
+import { ENLACE_VISITA, WHATSAPP_BOTONES } from "../../data/soluciones";
 import { adelantarTienda } from "../../lib/adelantar";
 import Imagen from "../common/Imagen";
 
@@ -65,7 +65,7 @@ export default function Header({ enTienda = false }) {
       className="h-15 md:h-18 w-auto object-contain ml-2"
     />
   )
-  const whatsapp = { href: enTienda ? `https://wa.me/${WHATSAPP_VENTAS}` : ENLACE_VISITA, target: "_blank", rel: "noopener noreferrer" }
+  const whatsapp = { href: enTienda ? `https://wa.me/${WHATSAPP_BOTONES}` : ENLACE_VISITA, target: "_blank", rel: "noopener noreferrer" }
 
   return (
     <header

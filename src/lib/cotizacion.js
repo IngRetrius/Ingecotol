@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react"
-import { WHATSAPP_VENTAS } from "../data/soluciones"
+import { WHATSAPP_BOTONES } from "../data/soluciones"
 import { enPesos, porIdConPrecio, precioDe } from "../data/conPrecio"
 import { nombreGama } from "../data/guias"
 import { camaras, instaladas, memorias } from "../data/paquetes"
@@ -210,4 +210,4 @@ export function mensaje(lista, { nombre, entidad, ciudad, nota }, completo = fal
   }
 }
 
-export const enlaceWhatsApp = (texto) => `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(texto)}`
+export const enlaceWhatsApp = (texto) => `https://wa.me/${WHATSAPP_BOTONES}?text=${encodeURIComponent(texto)}`

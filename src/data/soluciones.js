@@ -2,8 +2,17 @@
 // Cada foto tiene una versión "-luz" de 48 px: es el resplandor que deja sobre la pared azul.
 export const WHATSAPP_VENTAS = "573126668483";
 
+// El número desde el que se llama a las empresas: está en la página para que puedan confirmar que es nuestro.
+export const WHATSAPP_EMPRESAS = "573159444339";
+
+// El que abren todos los botones del sitio y de la tienda.
+export const WHATSAPP_BOTONES = WHATSAPP_EMPRESAS;
+
+// Es un alias de Hostinger. Si cambia, cambiarlo también en index.html (datos para Google).
+export const CORREO = "ventas@ingecotol.com";
+
 // La visita se pide igual desde cualquier botón. El mensaje dice que viene de la página: así se puede contar cuántas salen del sitio.
-export const ENLACE_VISITA = `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent(
+export const ENLACE_VISITA = `https://wa.me/${WHATSAPP_BOTONES}?text=${encodeURIComponent(
   "Hola, vengo de la página web y quiero agendar mi visita gratis en Ibagué."
 )}`;
 

@@ -168,6 +168,7 @@ The home page has one goal: that companies and schools book the visit. The store
 - **Red belongs to the visit** (and to quoting a solution by WhatsApp). The visit is asked in the header, the first screen and after Clientes, always with `ENLACE_VISITA` (`src/data/soluciones.js`): the message says it comes from the page, so visits can be counted
 - The store appears as a text link on the first screen ("Cotizar en la tienda") and in the strip after Clientes (`LlamadoTienda`), with a dark blue button. Never before the visit, never in red, never as a product grid
 - The strip is only text and one button. A plan with a package price was tried and removed (2026-12-26): it repeated what `/tienda` shows one tap later, gave a second destination and moved next to the visit button
+- **Contact data** (owner's request, 2026-12-30): the numbers and the email live in `src/data/soluciones.js`. `WHATSAPP_EMPRESAS` ("Atención a empresas") is the number used to call companies; every button of the site and the store opens it too, through `WHATSAPP_BOTONES`; `WHATSAPP_VENTAS` is only listed in the contact block. The email is `ventas@ingecotol.com`, written again in `index.html` (data for Google). The brochure PDF repeats both: it is made in `08-marketing/brochure/` (main repo)
 - "Cotizar" alone is not used in the header any more: it led to the contact block and was confused with quoting in the store
 
 ### Header

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { WHATSAPP_VENTAS } from '../data/soluciones';
+import { WHATSAPP_BOTONES } from '../data/soluciones';
 
 const CartContext = createContext();
 
@@ -156,7 +156,7 @@ export function CartProvider({ children }) {
   };
 
   // Checkout por WhatsApp
-  const checkoutWhatsApp = (phoneNumber = WHATSAPP_VENTAS) => {
+  const checkoutWhatsApp = (phoneNumber = WHATSAPP_BOTONES) => {
     const message = generateWhatsAppMessage();
     if (message) {
       window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
